@@ -20,6 +20,7 @@ export type PlayerSelector =
   | { type: 'with_status'; status: string }
   | { type: 'without_status'; status: string }
   | { type: 'below_full_health' }
+  | { type: 'stationary' }
   | { type: 'mechanical_role'; role: string }
   /** Specific players by id. */
   | { type: 'players'; ids: string[] }
@@ -57,6 +58,7 @@ export function selectPlayers(selector: PlayerSelector, state: GameState, random
   if (selector.type === 'role') return players.filter((player) => player.role === selector.role);
   if (selector.type === 'role_any') return players.filter((player) => selector.roles.includes(player.role));
   if (selector.type === 'with_status') return players.filter((player) => player.statuses.some((status) => status.definitionId === selector.status));
+  if (selector.type === 'stationary') return players.filter((player) => !player.moving);
   if (selector.type === 'without_status') return players.filter((player) => !player.statuses.some((status) => status.definitionId === selector.status));
   if (selector.type === 'below_full_health') return players.filter((player) => player.health < (player.maxHealth ?? player.health));
   if (selector.type === 'mechanical_role') return players.filter((player) => player.mechanicalRoles.includes(selector.role));

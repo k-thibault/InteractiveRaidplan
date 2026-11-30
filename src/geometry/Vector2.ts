@@ -40,7 +40,13 @@ export interface TowardsPosition {
   distance: number | string;
 }
 
-export type PositionValue = Vector2 | PolarPosition | TowardsPosition;
+/** Wherever a live entity currently stands. */
+export interface EntityPosition {
+  type: 'at_entity';
+  entity: string;
+}
+
+export type PositionValue = Vector2 | PolarPosition | TowardsPosition | EntityPosition;
 
 export function isPolarPosition(value: unknown): value is PolarPosition {
   return typeof value === 'object' && value !== null && (value as { type?: unknown }).type === 'polar';
@@ -48,6 +54,10 @@ export function isPolarPosition(value: unknown): value is PolarPosition {
 
 export function isTowardsPosition(value: unknown): value is TowardsPosition {
   return typeof value === 'object' && value !== null && (value as { type?: unknown }).type === 'towards';
+}
+
+export function isEntityPosition(value: unknown): value is EntityPosition {
+  return typeof value === 'object' && value !== null && (value as { type?: unknown }).type === 'at_entity';
 }
 
 export function fromPolar(angleDegrees: number, radius: number, origin: Vector2 = { x: 0, y: 0 }): Vector2 {

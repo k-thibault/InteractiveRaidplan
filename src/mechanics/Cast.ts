@@ -27,7 +27,7 @@ export type CastFacing =
   /** The living player furthest from the caster when the cast starts. */
   | { type: 'farthest_player'; replayable?: boolean }
   /** Targets a status holder, optionally falling back to a random player. */
-  | { type: 'with_status'; status: string; fallback?: 'random_player'; replayable?: boolean }
+  | { type: 'with_status'; status: string; fallback?: 'random_player'; pick?: 'first' | 'random'; replayable?: boolean }
   | { type: 'entity'; id: string; replayable?: boolean }
   /** Follows a matching tether target; passes redirect the cast. */
   | { type: 'tether'; tether?: string; pick?: 'oldest' | 'nearest' | 'farthest' };

@@ -194,7 +194,7 @@ export class ArenaRenderer {
     const hideEnemies = this.hideEnemies && hasControlled;
     this.drawTethers(state, hideUncontrolled, hideEnemies, scale, toCanvas);
     for (const enemy of state.enemies) {
-      if (hideEnemies && !shownWhileHidden(enemy, state.casts)) continue;
+      if (enemy.invisible || (hideEnemies && !shownWhileHidden(enemy, state.casts))) continue;
       this.drawUnit({ ...enemy, graphic: displayedGraphic(enemy, state.casts) }, '#ff7757', scale, toCanvas, true);
     }
     for (const player of state.players) {
@@ -408,7 +408,7 @@ export class ArenaRenderer {
     const graphicDrawn = this.drawEntityGraphic(entity, point, radius, scale);
     // Polygon markers are stationary objects and have no heading.
     if ((style.type === 'circle' || style.type === 'ring') && !(graphicDrawn && entity.graphic?.replaceShape) && !(this.hideControlledFacing && (entity as { controlled?: boolean }).controlled)) this.drawFacingWedge(entity, point, radius, scale);
-    this.context.fillStyle = '#dbe7f2'; this.context.font = '12px sans-serif'; this.context.textAlign = 'center'; this.context.fillText(entity.name, point.x, point.y - radius - 8);
+    if (!entity.hideName) { this.context.fillStyle = '#dbe7f2'; this.context.font = '12px sans-serif'; this.context.textAlign = 'center'; this.context.fillText(entity.name, point.x, point.y - radius - 8); }
     if (showInlineStatuses) entity.statuses.filter((status) => !this.statusDefinitions.get(status.definitionId)?.hidden).forEach((status, index) => this.drawStatusIcon(status, point.x + radius + scale * (.24 + index * .48), point.y - radius * .5, scale));
   }
 

@@ -1,7 +1,10 @@
 {
   "version": 5,
   "name": "Earthquake",
-  "duration": 128450,
+  "duration": 150200,
+  "failStatuses": [
+    "damage-down"
+  ],
   "arena": {
     "shape": "circle",
     "radius": 8,
@@ -13,6 +16,8 @@
       "bg-dmup3",
       "boss-chaos",
       "boss-exdeath",
+      "boss-kefka",
+      "boss-kefka-feet",
       "object-earth-crystal",
       "object-black-orb",
       "boss-striker",
@@ -23,7 +28,9 @@
       "icon-earth-vulnerability",
       "icon-limitcut-1",
       "icon-limitcut-2",
-      "icon-limitcut-3"
+      "icon-limitcut-3",
+      "icon-forsaken-stack",
+      "icon-damage-down"
     ]
   },
   "randomGroups": {
@@ -236,28 +243,44 @@
       "mode": "choice",
       "values": [
         {
-          "angle": 0
+          "angle": 0,
+          "stack": "B",
+          "triple": "4 - D - 3"
         },
         {
-          "angle": 45
+          "angle": 45,
+          "stack": "2",
+          "triple": "A - 4 - D"
         },
         {
-          "angle": 90
+          "angle": 90,
+          "stack": "C",
+          "triple": "1 - A - 4"
         },
         {
-          "angle": 135
+          "angle": 135,
+          "stack": "3",
+          "triple": "B - 1 - A"
         },
         {
-          "angle": 180
+          "angle": 180,
+          "stack": "D",
+          "triple": "2 - B - 1"
         },
         {
-          "angle": 225
+          "angle": 225,
+          "stack": "4",
+          "triple": "C - 2 - B"
         },
         {
-          "angle": 270
+          "angle": 270,
+          "stack": "A",
+          "triple": "3 - C - 2"
         },
         {
-          "angle": 315
+          "angle": 315,
+          "stack": "1",
+          "triple": "D - 3 - C"
         }
       ]
     },
@@ -267,13 +290,15 @@
       "values": [
         {
           "cast": "chaos-frontback",
-          "first": "chaos-dodge-sides",
-          "second": "chaos-dodge-ends-safe"
+          "firstTurn": 90,
+          "secondTurn": 0,
+          "call": "Lat-Long"
         },
         {
           "cast": "chaos-sides",
-          "first": "chaos-dodge-ends",
-          "second": "chaos-dodge-sides-safe"
+          "firstTurn": 0,
+          "secondTurn": 90,
+          "call": "Lat-Long"
         }
       ]
     },
@@ -283,6 +308,64 @@
         "orb-1",
         "orb-2",
         "orb-3"
+      ]
+    },
+    "slam2Angle": {
+      "mode": "choice",
+      "values": [
+        {
+          "angle": 0,
+          "facing": 180,
+          "perp": "B  D"
+        },
+        {
+          "angle": 45,
+          "facing": 225,
+          "perp": "2  4"
+        },
+        {
+          "angle": 90,
+          "facing": 270,
+          "perp": "A  C"
+        },
+        {
+          "angle": 135,
+          "facing": 315,
+          "perp": "1  3"
+        },
+        {
+          "angle": 180,
+          "facing": 0,
+          "perp": "B  D"
+        },
+        {
+          "angle": 225,
+          "facing": 45,
+          "perp": "2  4"
+        },
+        {
+          "angle": 270,
+          "facing": 90,
+          "perp": "A  C"
+        },
+        {
+          "angle": 315,
+          "facing": 135,
+          "perp": "1  3"
+        }
+      ]
+    },
+    "soakOrder": {
+      "mode": "choice",
+      "values": [
+        {
+          "mechanic": "soak-left-first",
+          "sign": -1
+        },
+        {
+          "mechanic": "soak-right-first",
+          "sign": 1
+        }
       ]
     }
   },
@@ -706,6 +789,167 @@
           ]
         }
       ]
+    },
+    "frost-aoe": {
+      "shape": "circle",
+      "radius": 3.0,
+      "label": "frost",
+      "element": "ice",
+      "telegraphDuration": 2000,
+      "duration": 500,
+      "executionColor": "#7fd1ff",
+      "resolution": [
+        {
+          "condition": {
+            "type": "player_count",
+            "min": 0
+          },
+          "effects": [
+            {
+              "type": "damage",
+              "target": "inside",
+              "damage": {
+                "amount": 30,
+                "type": "ice"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "knockdown-share": {
+      "shape": "circle",
+      "radius": 3.0,
+      "label": "knock-down",
+      "element": "magical",
+      "telegraphDuration": 0,
+      "duration": 500,
+      "executionColor": "#d95757",
+      "resolution": [
+        {
+          "condition": {
+            "type": "player_count",
+            "min": 4
+          },
+          "effects": [
+            {
+              "type": "damage",
+              "target": "inside",
+              "damage": {
+                "amount": 40,
+                "type": "magical"
+              }
+            },
+            {
+              "type": "apply_status",
+              "target": "inside",
+              "status": "magic-vulnerability",
+              "duration": 1500
+            }
+          ]
+        },
+        {
+          "condition": {
+            "type": "player_count",
+            "min": 0
+          },
+          "effects": [
+            {
+              "type": "damage",
+              "target": "inside",
+              "damage": {
+                "amount": 999,
+                "type": "magical",
+                "fatal": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "kefka-soak": {
+      "shape": "circle",
+      "radius": 1.8,
+      "label": "soak",
+      "element": "magical",
+      "telegraphDuration": 1000,
+      "telegraphStyle": "soak",
+      "telegraphColor": "#bbbbff",
+      "duration": 500,
+      "executionColor": "#8d78ff",
+      "resolution": [
+        {
+          "condition": {
+            "type": "player_count",
+            "min": 2
+          },
+          "effects": [
+            {
+              "type": "damage",
+              "target": "inside",
+              "damage": {
+                "amount": 25,
+                "type": "magical"
+              }
+            },
+            {
+              "type": "apply_status",
+              "target": "inside",
+              "status": "magic-vulnerability",
+              "duration": 2500
+            }
+          ]
+        },
+        {
+          "condition": {
+            "type": "player_count",
+            "min": 0
+          },
+          "effects": [
+            {
+              "type": "damage",
+              "target": "all",
+              "damage": {
+                "amount": 25,
+                "type": "magical"
+              }
+            },
+            {
+              "type": "apply_status",
+              "target": "all",
+              "status": "damage-down"
+            }
+          ]
+        }
+      ]
+    },
+    "big-bang": {
+      "shape": "circle",
+      "radius": 3.0,
+      "label": "big bang",
+      "element": "dark",
+      "telegraphDuration": 0,
+      "duration": 500,
+      "executionColor": "#9b4dff",
+      "resolution": [
+        {
+          "condition": {
+            "type": "player_count",
+            "min": 0
+          },
+          "effects": [
+            {
+              "type": "damage",
+              "target": "inside",
+              "damage": {
+                "amount": 999,
+                "type": "dark",
+                "fatal": true
+              }
+            }
+          ]
+        }
+      ]
     }
   },
   "batches": {
@@ -932,6 +1176,32 @@
       "damageImmunity": {
         "mode": "invulnerable"
       }
+    },
+    {
+      "id": "knockdown-target",
+      "name": "Knock Down Target",
+      "hidden": true
+    },
+    {
+      "id": "knockdown-marked",
+      "name": "Knock Down Marked",
+      "hidden": true,
+      "onApply": [
+        {
+          "type": "show_graphic",
+          "image": "icon-forsaken-stack",
+          "radius": 3.0,
+          "duration": 4000
+        }
+      ]
+    },
+    {
+      "id": "damage-down",
+      "name": "Damage Down",
+      "tags": [
+        "debuff"
+      ],
+      "icon": "icon-damage-down"
     }
   ],
   "casts": {
@@ -1454,7 +1724,7 @@
       "id": "echo-left",
       "name": "Aftershock",
       "castTime": 3000,
-      "visible": true,
+      "visible":false,
       "casterGraphic": {
         "image": "boss-striker-left"
       },
@@ -1539,7 +1809,7 @@
       "id": "echo-right",
       "name": "Aftershock",
       "castTime": 3000,
-      "visible": true,
+      "visible": false,
       "casterGraphic": {
         "image": "boss-striker-right"
       },
@@ -1558,7 +1828,7 @@
       "id": "echo-wide",
       "name": "Aftershock",
       "castTime": 3000,
-      "visible": true,
+      "visible": false,
       "facing": {
         "type": "random_player",
         "replayable": true
@@ -1661,7 +1931,7 @@
       "id": "orb-laser-slow",
       "name": "Event Horizon",
       "castTime": 7500,
-      "visible": true,
+      "visible": false,
       "effects": [
         {
           "type": "spawn_area",
@@ -1857,6 +2127,189 @@
           }
         }
       ]
+    },
+    "blizzard": {
+      "id": "blizzard",
+      "name": "Blizzard III",
+      "castTime": 4000,
+      "visible": true,
+      "revealCaster": true,
+      "suspendFollow": {
+        "movement": true
+      },
+      "effects": [
+        {
+          "type": "apply_status",
+          "replayId": "blizzard-target-damage",
+          "target": {
+            "type": "random",
+            "count": 1,
+            "role": "damage"
+          },
+          "status": "knockdown-target"
+        },
+        {
+          "type": "apply_status",
+          "replayId": "blizzard-target-support",
+          "target": {
+            "type": "random",
+            "count": 1,
+            "roles": [
+              "tank",
+              "healer"
+            ]
+          },
+          "status": "knockdown-target"
+        },
+        {
+          "type": "select_group",
+          "name": "frost-1",
+          "selector": {
+            "type": "all"
+          }
+        },
+        {
+          "type": "for_each_group",
+          "group": "frost-1",
+          "effects": [
+            {
+              "type": "spawn_area",
+              "area": "frost-aoe",
+              "position": "$groupMember.position"
+            }
+          ]
+        },
+        {
+          "type": "select_group",
+          "name": "kd-pick-1",
+          "replayId": "knockdown-1-target",
+          "selector": {
+            "type": "random",
+            "count": 1,
+            "from": {
+              "type": "with_status",
+              "status": "knockdown-target"
+            }
+          }
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "type": "from_group",
+            "group": "kd-pick-1"
+          },
+          "status": "knockdown-marked"
+        },
+        {
+          "type": "start_cast",
+          "source": "boss-large",
+          "cast": "knock-down",
+          "facing": {
+            "type": "with_status",
+            "status": "knockdown-marked"
+          }
+        },
+        {
+          "type": "delayed_effects",
+          "delay": 2000,
+          "effects": [
+            {
+              "type": "select_group",
+              "name": "frost-2",
+              "selector": {
+                "type": "all"
+              }
+            },
+            {
+              "type": "for_each_group",
+              "group": "frost-2",
+              "effects": [
+                {
+                  "type": "spawn_area",
+                  "area": "frost-aoe",
+                  "position": "$groupMember.position"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "knock-down": {
+      "id": "knock-down",
+      "name": "Knock Down",
+      "castTime": 4000,
+      "visible": true,
+      "revealCaster": true,
+      "effects": [
+        {
+          "type": "spawn_area",
+          "area": "knockdown-share",
+          "source": "$castTarget"
+        },
+        {
+          "type": "remove_status",
+          "target": "cast_target",
+          "status": "knockdown-marked"
+        },
+        {
+          "type": "remove_status",
+          "target": "cast_target",
+          "status": "knockdown-target"
+        },
+        {
+          "type": "spawn_enemy",
+          "enemy": "knockdown-mark",
+          "position": {
+            "type": "at_entity",
+            "entity": "$castTarget"
+          },
+          "addToGroup": "knock-sites"
+        }
+      ]
+    },
+    "void-blizzard": {
+      "id": "void-blizzard",
+      "name": "Blizzard III",
+      "castTime": 5000,
+      "visible": true,
+      "revealCaster": true,
+      "suspendFollow": {
+        "movement": true
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "target": {
+            "type": "stationary"
+          },
+          "damage": {
+            "amount": 999,
+            "type": "ice",
+            "fatal": true
+          }
+        }
+      ]
+    },
+    "big-bang": {
+      "id": "big-bang",
+      "name": "Big Bang",
+      "castTime": 5000,
+      "visible": true,
+      "revealCaster": true,
+      "effects": [
+        {
+          "type": "for_each_group",
+          "group": "knock-sites",
+          "effects": [
+            {
+              "type": "spawn_area",
+              "area": "big-bang",
+              "position": "$groupMember.position"
+            }
+          ]
+        }
+      ]
     }
   },
   "positions": {
@@ -1975,107 +2428,26 @@
     ],
     "orb-ring": [
       {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-1"
-          }
-        ],
+        "when": {
+          "type": "mechanical_role",
+          "role": "bait-*"
+        },
         "target": {
           "type": "polar",
-          "angle": 22.5,
-          "radius": 1.5
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-2"
+          "radius": 1.5,
+          "slot": {
+            "order": [
+              "bait-1",
+              "bait-2",
+              "bait-3",
+              "bait-4",
+              "bait-5",
+              "bait-6",
+              "bait-7",
+              "bait-8"
+            ],
+            "offset": 22.5
           }
-        ],
-        "target": {
-          "type": "polar",
-          "angle": 67.5,
-          "radius": 1.5
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-3"
-          }
-        ],
-        "target": {
-          "type": "polar",
-          "angle": 112.5,
-          "radius": 1.5
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-4"
-          }
-        ],
-        "target": {
-          "type": "polar",
-          "angle": 157.5,
-          "radius": 1.5
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-5"
-          }
-        ],
-        "target": {
-          "type": "polar",
-          "angle": 202.5,
-          "radius": 1.5
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-6"
-          }
-        ],
-        "target": {
-          "type": "polar",
-          "angle": 247.5,
-          "radius": 1.5
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-7"
-          }
-        ],
-        "target": {
-          "type": "polar",
-          "angle": 292.5,
-          "radius": 1.5
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-8"
-          }
-        ],
-        "target": {
-          "type": "polar",
-          "angle": 337.5,
-          "radius": 1.5
         }
       }
     ],
@@ -2120,131 +2492,10 @@
         }
       },
       {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-1"
-          }
-        ],
-        "live": true,
-        "target": {
-          "type": "flee",
-          "from": {
-            "type": "id",
-            "id": "boss-small"
-          },
-          "distance": 3.2
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-2"
-          }
-        ],
-        "live": true,
-        "target": {
-          "type": "flee",
-          "from": {
-            "type": "id",
-            "id": "boss-small"
-          },
-          "distance": 3.2
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-3"
-          }
-        ],
-        "live": true,
-        "target": {
-          "type": "flee",
-          "from": {
-            "type": "id",
-            "id": "boss-small"
-          },
-          "distance": 3.2
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-4"
-          }
-        ],
-        "live": true,
-        "target": {
-          "type": "flee",
-          "from": {
-            "type": "id",
-            "id": "boss-small"
-          },
-          "distance": 3.2
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-5"
-          }
-        ],
-        "live": true,
-        "target": {
-          "type": "flee",
-          "from": {
-            "type": "id",
-            "id": "boss-small"
-          },
-          "distance": 3.2
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-6"
-          }
-        ],
-        "live": true,
-        "target": {
-          "type": "flee",
-          "from": {
-            "type": "id",
-            "id": "boss-small"
-          },
-          "distance": 3.2
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-7"
-          }
-        ],
-        "live": true,
-        "target": {
-          "type": "flee",
-          "from": {
-            "type": "id",
-            "id": "boss-small"
-          },
-          "distance": 3.2
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-8"
-          }
-        ],
+        "when": {
+          "type": "mechanical_role",
+          "role": "bait-*"
+        },
         "live": true,
         "target": {
           "type": "flee",
@@ -2287,131 +2538,10 @@
         }
       },
       {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-1"
-          }
-        ],
-        "live": true,
-        "target": {
-          "type": "flee",
-          "from": {
-            "type": "id",
-            "id": "boss-small"
-          },
-          "distance": 3.2
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-2"
-          }
-        ],
-        "live": true,
-        "target": {
-          "type": "flee",
-          "from": {
-            "type": "id",
-            "id": "boss-small"
-          },
-          "distance": 3.2
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-3"
-          }
-        ],
-        "live": true,
-        "target": {
-          "type": "flee",
-          "from": {
-            "type": "id",
-            "id": "boss-small"
-          },
-          "distance": 3.2
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-4"
-          }
-        ],
-        "live": true,
-        "target": {
-          "type": "flee",
-          "from": {
-            "type": "id",
-            "id": "boss-small"
-          },
-          "distance": 3.2
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-5"
-          }
-        ],
-        "live": true,
-        "target": {
-          "type": "flee",
-          "from": {
-            "type": "id",
-            "id": "boss-small"
-          },
-          "distance": 3.2
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-6"
-          }
-        ],
-        "live": true,
-        "target": {
-          "type": "flee",
-          "from": {
-            "type": "id",
-            "id": "boss-small"
-          },
-          "distance": 3.2
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-7"
-          }
-        ],
-        "live": true,
-        "target": {
-          "type": "flee",
-          "from": {
-            "type": "id",
-            "id": "boss-small"
-          },
-          "distance": 3.2
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-8"
-          }
-        ],
+        "when": {
+          "type": "mechanical_role",
+          "role": "bait-*"
+        },
         "live": true,
         "target": {
           "type": "flee",
@@ -2794,743 +2924,6 @@
         }
       }
     ],
-    "thunder-bait-solo": [
-      {
-        "when": {
-          "type": "mechanical_role",
-          "role": "large_tank"
-        },
-        "live": true,
-        "target": {
-          "type": "entity",
-          "player": {
-            "type": "id",
-            "id": "boss-small"
-          }
-        }
-      },
-      {
-        "when": {
-          "type": "mechanical_role",
-          "role": "small_tank"
-        },
-        "live": true,
-        "target": {
-          "type": "flee",
-          "from": {
-            "type": "id",
-            "id": "boss-small"
-          },
-          "distance": 3.2
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-1"
-          }
-        ],
-        "live": true,
-        "target": {
-          "type": "flee",
-          "from": {
-            "type": "id",
-            "id": "boss-small"
-          },
-          "distance": 3.2
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-2"
-          }
-        ],
-        "live": true,
-        "target": {
-          "type": "flee",
-          "from": {
-            "type": "id",
-            "id": "boss-small"
-          },
-          "distance": 3.2
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-3"
-          }
-        ],
-        "live": true,
-        "target": {
-          "type": "flee",
-          "from": {
-            "type": "id",
-            "id": "boss-small"
-          },
-          "distance": 3.2
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-4"
-          }
-        ],
-        "live": true,
-        "target": {
-          "type": "flee",
-          "from": {
-            "type": "id",
-            "id": "boss-small"
-          },
-          "distance": 3.2
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-5"
-          }
-        ],
-        "live": true,
-        "target": {
-          "type": "flee",
-          "from": {
-            "type": "id",
-            "id": "boss-small"
-          },
-          "distance": 3.2
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-6"
-          }
-        ],
-        "live": true,
-        "target": {
-          "type": "flee",
-          "from": {
-            "type": "id",
-            "id": "boss-small"
-          },
-          "distance": 3.2
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-7"
-          }
-        ],
-        "live": true,
-        "target": {
-          "type": "flee",
-          "from": {
-            "type": "id",
-            "id": "boss-small"
-          },
-          "distance": 3.2
-        }
-      },
-      {
-        "when": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-8"
-          }
-        ],
-        "live": true,
-        "target": {
-          "type": "flee",
-          "from": {
-            "type": "id",
-            "id": "boss-small"
-          },
-          "distance": 3.2
-        }
-      }
-    ],
-    "chaos-dodge-sides": [
-      {
-        "target": {
-          "type": "safe_spot",
-          "anchor": {
-            "type": "entity",
-            "player": {
-              "type": "self"
-            }
-          },
-          "constraints": [
-            {
-              "anyOf": [
-                [
-                  {
-                    "origin": {
-                      "type": "entity",
-                      "player": {
-                        "type": "id",
-                        "id": "boss-large"
-                      }
-                    },
-                    "from": {
-                      "type": "fixed",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      }
-                    },
-                    "to": {
-                      "type": "polar",
-                      "angleFacing": {
-                        "type": "id",
-                        "id": "boss-large"
-                      },
-                      "angleOffset": 45,
-                      "radius": 1
-                    },
-                    "margin": 1
-                  },
-                  {
-                    "origin": {
-                      "type": "entity",
-                      "player": {
-                        "type": "id",
-                        "id": "boss-large"
-                      }
-                    },
-                    "from": {
-                      "type": "fixed",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      }
-                    },
-                    "to": {
-                      "type": "polar",
-                      "angleFacing": {
-                        "type": "id",
-                        "id": "boss-large"
-                      },
-                      "angleOffset": 135,
-                      "radius": 1
-                    },
-                    "margin": 1
-                  }
-                ],
-                [
-                  {
-                    "origin": {
-                      "type": "entity",
-                      "player": {
-                        "type": "id",
-                        "id": "boss-large"
-                      }
-                    },
-                    "from": {
-                      "type": "fixed",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      }
-                    },
-                    "to": {
-                      "type": "polar",
-                      "angleFacing": {
-                        "type": "id",
-                        "id": "boss-large"
-                      },
-                      "angleOffset": 225,
-                      "radius": 1
-                    },
-                    "margin": 1
-                  },
-                  {
-                    "origin": {
-                      "type": "entity",
-                      "player": {
-                        "type": "id",
-                        "id": "boss-large"
-                      }
-                    },
-                    "from": {
-                      "type": "fixed",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      }
-                    },
-                    "to": {
-                      "type": "polar",
-                      "angleFacing": {
-                        "type": "id",
-                        "id": "boss-large"
-                      },
-                      "angleOffset": 315,
-                      "radius": 1
-                    },
-                    "margin": 1
-                  }
-                ]
-              ]
-            }
-          ]
-        }
-      }
-    ],
-    "chaos-dodge-ends": [
-      {
-        "target": {
-          "type": "safe_spot",
-          "anchor": {
-            "type": "entity",
-            "player": {
-              "type": "self"
-            }
-          },
-          "constraints": [
-            {
-              "anyOf": [
-                [
-                  {
-                    "origin": {
-                      "type": "entity",
-                      "player": {
-                        "type": "id",
-                        "id": "boss-large"
-                      }
-                    },
-                    "from": {
-                      "type": "fixed",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      }
-                    },
-                    "to": {
-                      "type": "polar",
-                      "angleFacing": {
-                        "type": "id",
-                        "id": "boss-large"
-                      },
-                      "angleOffset": -45,
-                      "radius": 1
-                    },
-                    "margin": 1
-                  },
-                  {
-                    "origin": {
-                      "type": "entity",
-                      "player": {
-                        "type": "id",
-                        "id": "boss-large"
-                      }
-                    },
-                    "from": {
-                      "type": "fixed",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      }
-                    },
-                    "to": {
-                      "type": "polar",
-                      "angleFacing": {
-                        "type": "id",
-                        "id": "boss-large"
-                      },
-                      "angleOffset": 45,
-                      "radius": 1
-                    },
-                    "margin": 1
-                  }
-                ],
-                [
-                  {
-                    "origin": {
-                      "type": "entity",
-                      "player": {
-                        "type": "id",
-                        "id": "boss-large"
-                      }
-                    },
-                    "from": {
-                      "type": "fixed",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      }
-                    },
-                    "to": {
-                      "type": "polar",
-                      "angleFacing": {
-                        "type": "id",
-                        "id": "boss-large"
-                      },
-                      "angleOffset": 135,
-                      "radius": 1
-                    },
-                    "margin": 1
-                  },
-                  {
-                    "origin": {
-                      "type": "entity",
-                      "player": {
-                        "type": "id",
-                        "id": "boss-large"
-                      }
-                    },
-                    "from": {
-                      "type": "fixed",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      }
-                    },
-                    "to": {
-                      "type": "polar",
-                      "angleFacing": {
-                        "type": "id",
-                        "id": "boss-large"
-                      },
-                      "angleOffset": 225,
-                      "radius": 1
-                    },
-                    "margin": 1
-                  }
-                ]
-              ]
-            }
-          ]
-        }
-      }
-    ],
-    "chaos-dodge-sides-safe": [
-      {
-        "target": {
-          "type": "safe_spot",
-          "anchor": {
-            "type": "entity",
-            "player": {
-              "type": "self"
-            }
-          },
-          "constraints": [
-            {
-              "anyOf": [
-                [
-                  {
-                    "origin": {
-                      "type": "entity",
-                      "player": {
-                        "type": "id",
-                        "id": "boss-large"
-                      }
-                    },
-                    "from": {
-                      "type": "fixed",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      }
-                    },
-                    "to": {
-                      "type": "polar",
-                      "angleFacing": {
-                        "type": "id",
-                        "id": "boss-large"
-                      },
-                      "angleOffset": 45,
-                      "radius": 1
-                    },
-                    "margin": 1
-                  },
-                  {
-                    "origin": {
-                      "type": "entity",
-                      "player": {
-                        "type": "id",
-                        "id": "boss-large"
-                      }
-                    },
-                    "from": {
-                      "type": "fixed",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      }
-                    },
-                    "to": {
-                      "type": "polar",
-                      "angleFacing": {
-                        "type": "id",
-                        "id": "boss-large"
-                      },
-                      "angleOffset": 135,
-                      "radius": 1
-                    },
-                    "margin": 1
-                  }
-                ],
-                [
-                  {
-                    "origin": {
-                      "type": "entity",
-                      "player": {
-                        "type": "id",
-                        "id": "boss-large"
-                      }
-                    },
-                    "from": {
-                      "type": "fixed",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      }
-                    },
-                    "to": {
-                      "type": "polar",
-                      "angleFacing": {
-                        "type": "id",
-                        "id": "boss-large"
-                      },
-                      "angleOffset": 225,
-                      "radius": 1
-                    },
-                    "margin": 1
-                  },
-                  {
-                    "origin": {
-                      "type": "entity",
-                      "player": {
-                        "type": "id",
-                        "id": "boss-large"
-                      }
-                    },
-                    "from": {
-                      "type": "fixed",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      }
-                    },
-                    "to": {
-                      "type": "polar",
-                      "angleFacing": {
-                        "type": "id",
-                        "id": "boss-large"
-                      },
-                      "angleOffset": 315,
-                      "radius": 1
-                    },
-                    "margin": 1
-                  }
-                ]
-              ]
-            },
-            {
-              "origin": {
-                "type": "fixed",
-                "position": {
-                  "x": 0,
-                  "y": 0
-                }
-              },
-              "from": {
-                "type": "fixed",
-                "position": {
-                  "x": 0,
-                  "y": 0
-                }
-              },
-              "to": {
-                "type": "polar",
-                "angleFrom": {
-                  "type": "id",
-                  "id": "striker"
-                },
-                "angleOffset": {
-                  "$mul": [
-                    "$strikeSide.sign",
-                    -90
-                  ]
-                },
-                "radius": 1
-              },
-              "margin": 0.5
-            }
-          ]
-        }
-      }
-    ],
-    "chaos-dodge-ends-safe": [
-      {
-        "target": {
-          "type": "safe_spot",
-          "anchor": {
-            "type": "entity",
-            "player": {
-              "type": "self"
-            }
-          },
-          "constraints": [
-            {
-              "anyOf": [
-                [
-                  {
-                    "origin": {
-                      "type": "entity",
-                      "player": {
-                        "type": "id",
-                        "id": "boss-large"
-                      }
-                    },
-                    "from": {
-                      "type": "fixed",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      }
-                    },
-                    "to": {
-                      "type": "polar",
-                      "angleFacing": {
-                        "type": "id",
-                        "id": "boss-large"
-                      },
-                      "angleOffset": -45,
-                      "radius": 1
-                    },
-                    "margin": 1
-                  },
-                  {
-                    "origin": {
-                      "type": "entity",
-                      "player": {
-                        "type": "id",
-                        "id": "boss-large"
-                      }
-                    },
-                    "from": {
-                      "type": "fixed",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      }
-                    },
-                    "to": {
-                      "type": "polar",
-                      "angleFacing": {
-                        "type": "id",
-                        "id": "boss-large"
-                      },
-                      "angleOffset": 45,
-                      "radius": 1
-                    },
-                    "margin": 1
-                  }
-                ],
-                [
-                  {
-                    "origin": {
-                      "type": "entity",
-                      "player": {
-                        "type": "id",
-                        "id": "boss-large"
-                      }
-                    },
-                    "from": {
-                      "type": "fixed",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      }
-                    },
-                    "to": {
-                      "type": "polar",
-                      "angleFacing": {
-                        "type": "id",
-                        "id": "boss-large"
-                      },
-                      "angleOffset": 135,
-                      "radius": 1
-                    },
-                    "margin": 1
-                  },
-                  {
-                    "origin": {
-                      "type": "entity",
-                      "player": {
-                        "type": "id",
-                        "id": "boss-large"
-                      }
-                    },
-                    "from": {
-                      "type": "fixed",
-                      "position": {
-                        "x": 0,
-                        "y": 0
-                      }
-                    },
-                    "to": {
-                      "type": "polar",
-                      "angleFacing": {
-                        "type": "id",
-                        "id": "boss-large"
-                      },
-                      "angleOffset": 225,
-                      "radius": 1
-                    },
-                    "margin": 1
-                  }
-                ]
-              ]
-            },
-            {
-              "origin": {
-                "type": "fixed",
-                "position": {
-                  "x": 0,
-                  "y": 0
-                }
-              },
-              "from": {
-                "type": "fixed",
-                "position": {
-                  "x": 0,
-                  "y": 0
-                }
-              },
-              "to": {
-                "type": "polar",
-                "angleFrom": {
-                  "type": "id",
-                  "id": "striker"
-                },
-                "angleOffset": {
-                  "$mul": [
-                    "$strikeSide.sign",
-                    -90
-                  ]
-                },
-                "radius": 1
-              },
-              "margin": 0.5
-            }
-          ]
-        }
-      }
-    ],
     "final-others": [
       {
         "target": {
@@ -3711,6 +3104,573 @@
       {
         "include": "final-others"
       }
+    ],
+    "blizzard-split": [
+      {
+        "when": {
+          "type": "mechanical_role",
+          "role": "kd-first"
+        },
+        "target": {
+          "type": "fixed",
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      },
+      {
+        "include": "soak-side"
+      }
+    ],
+    "soak-after-1": [
+      {
+        "when": [
+          {
+            "type": "mechanical_role",
+            "role": "kd-first"
+          },
+          {
+            "type": "mechanical_role",
+            "role": "soak-s1"
+          },
+          {
+            "type": "mechanical_role",
+            "role": "side-left"
+          }
+        ],
+        "target": {
+          "type": "polar",
+          "angleFacing": {
+            "type": "id",
+            "id": "kefka"
+          },
+          "angleOffset": -90,
+          "radius": 3.8
+        }
+      },
+      {
+        "when": [
+          {
+            "type": "mechanical_role",
+            "role": "kd-first"
+          },
+          {
+            "type": "mechanical_role",
+            "role": "soak-s1"
+          },
+          {
+            "type": "mechanical_role",
+            "role": "side-right"
+          }
+        ],
+        "target": {
+          "type": "polar",
+          "angleFacing": {
+            "type": "id",
+            "id": "kefka"
+          },
+          "angleOffset": 90,
+          "radius": 3.8
+        }
+      },
+      {
+        "when": {
+          "type": "mechanical_role",
+          "role": "kd-first"
+        },
+        "target": {
+          "type": "fixed",
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      },
+      {
+        "when": [
+          {
+            "type": "mechanical_role",
+            "role": "kd-second"
+          },
+          {
+            "type": "mechanical_role",
+            "role": "soak-s1"
+          }
+        ],
+        "target": {
+          "type": "fixed",
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      },
+      {
+        "include": "soak-side"
+      }
+    ],
+    "soak-after-2": [
+      {
+        "when": [
+          {
+            "type": "mechanical_role",
+            "role": "kd-first"
+          },
+          {
+            "type": "mechanical_role",
+            "role": "side-left"
+          }
+        ],
+        "target": {
+          "type": "polar",
+          "angleFacing": {
+            "type": "id",
+            "id": "kefka"
+          },
+          "angleOffset": -90,
+          "radius": 3.8
+        }
+      },
+      {
+        "when": {
+          "type": "mechanical_role",
+          "role": "kd-first"
+        },
+        "target": {
+          "type": "polar",
+          "angleFacing": {
+            "type": "id",
+            "id": "kefka"
+          },
+          "angleOffset": 90,
+          "radius": 3.8
+        }
+      },
+      {
+        "target": {
+          "type": "fixed",
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      }
+    ],
+    "chaos-dodge": [
+      {
+        "target": {
+          "type": "safe_spot",
+          "anchor": {
+            "type": "entity",
+            "player": {
+              "type": "self"
+            }
+          },
+          "constraints": [
+            {
+              "anyOf": [
+                [
+                  {
+                    "origin": {
+                      "type": "entity",
+                      "player": {
+                        "type": "id",
+                        "id": "boss-large"
+                      }
+                    },
+                    "from": {
+                      "type": "fixed",
+                      "position": {
+                        "x": 0,
+                        "y": 0
+                      }
+                    },
+                    "to": {
+                      "type": "polar",
+                      "angleFacing": {
+                        "type": "id",
+                        "id": "boss-large"
+                      },
+                      "angleOffset": {
+                        "$add": [
+                          "$turn",
+                          -45
+                        ]
+                      },
+                      "radius": 1
+                    },
+                    "margin": 1
+                  },
+                  {
+                    "origin": {
+                      "type": "entity",
+                      "player": {
+                        "type": "id",
+                        "id": "boss-large"
+                      }
+                    },
+                    "from": {
+                      "type": "fixed",
+                      "position": {
+                        "x": 0,
+                        "y": 0
+                      }
+                    },
+                    "to": {
+                      "type": "polar",
+                      "angleFacing": {
+                        "type": "id",
+                        "id": "boss-large"
+                      },
+                      "angleOffset": {
+                        "$add": [
+                          "$turn",
+                          45
+                        ]
+                      },
+                      "radius": 1
+                    },
+                    "margin": 1
+                  }
+                ],
+                [
+                  {
+                    "origin": {
+                      "type": "entity",
+                      "player": {
+                        "type": "id",
+                        "id": "boss-large"
+                      }
+                    },
+                    "from": {
+                      "type": "fixed",
+                      "position": {
+                        "x": 0,
+                        "y": 0
+                      }
+                    },
+                    "to": {
+                      "type": "polar",
+                      "angleFacing": {
+                        "type": "id",
+                        "id": "boss-large"
+                      },
+                      "angleOffset": {
+                        "$add": [
+                          "$turn",
+                          135
+                        ]
+                      },
+                      "radius": 1
+                    },
+                    "margin": 1
+                  },
+                  {
+                    "origin": {
+                      "type": "entity",
+                      "player": {
+                        "type": "id",
+                        "id": "boss-large"
+                      }
+                    },
+                    "from": {
+                      "type": "fixed",
+                      "position": {
+                        "x": 0,
+                        "y": 0
+                      }
+                    },
+                    "to": {
+                      "type": "polar",
+                      "angleFacing": {
+                        "type": "id",
+                        "id": "boss-large"
+                      },
+                      "angleOffset": {
+                        "$add": [
+                          "$turn",
+                          225
+                        ]
+                      },
+                      "radius": 1
+                    },
+                    "margin": 1
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "chaos-dodge-safe": [
+      {
+        "target": {
+          "type": "safe_spot",
+          "anchor": {
+            "type": "entity",
+            "player": {
+              "type": "self"
+            }
+          },
+          "constraints": [
+            {
+              "anyOf": [
+                [
+                  {
+                    "origin": {
+                      "type": "entity",
+                      "player": {
+                        "type": "id",
+                        "id": "boss-large"
+                      }
+                    },
+                    "from": {
+                      "type": "fixed",
+                      "position": {
+                        "x": 0,
+                        "y": 0
+                      }
+                    },
+                    "to": {
+                      "type": "polar",
+                      "angleFacing": {
+                        "type": "id",
+                        "id": "boss-large"
+                      },
+                      "angleOffset": {
+                        "$add": [
+                          "$turn",
+                          -45
+                        ]
+                      },
+                      "radius": 1
+                    },
+                    "margin": 1
+                  },
+                  {
+                    "origin": {
+                      "type": "entity",
+                      "player": {
+                        "type": "id",
+                        "id": "boss-large"
+                      }
+                    },
+                    "from": {
+                      "type": "fixed",
+                      "position": {
+                        "x": 0,
+                        "y": 0
+                      }
+                    },
+                    "to": {
+                      "type": "polar",
+                      "angleFacing": {
+                        "type": "id",
+                        "id": "boss-large"
+                      },
+                      "angleOffset": {
+                        "$add": [
+                          "$turn",
+                          45
+                        ]
+                      },
+                      "radius": 1
+                    },
+                    "margin": 1
+                  }
+                ],
+                [
+                  {
+                    "origin": {
+                      "type": "entity",
+                      "player": {
+                        "type": "id",
+                        "id": "boss-large"
+                      }
+                    },
+                    "from": {
+                      "type": "fixed",
+                      "position": {
+                        "x": 0,
+                        "y": 0
+                      }
+                    },
+                    "to": {
+                      "type": "polar",
+                      "angleFacing": {
+                        "type": "id",
+                        "id": "boss-large"
+                      },
+                      "angleOffset": {
+                        "$add": [
+                          "$turn",
+                          135
+                        ]
+                      },
+                      "radius": 1
+                    },
+                    "margin": 1
+                  },
+                  {
+                    "origin": {
+                      "type": "entity",
+                      "player": {
+                        "type": "id",
+                        "id": "boss-large"
+                      }
+                    },
+                    "from": {
+                      "type": "fixed",
+                      "position": {
+                        "x": 0,
+                        "y": 0
+                      }
+                    },
+                    "to": {
+                      "type": "polar",
+                      "angleFacing": {
+                        "type": "id",
+                        "id": "boss-large"
+                      },
+                      "angleOffset": {
+                        "$add": [
+                          "$turn",
+                          225
+                        ]
+                      },
+                      "radius": 1
+                    },
+                    "margin": 1
+                  }
+                ]
+              ]
+            },
+            {
+              "origin": {
+                "type": "fixed",
+                "position": {
+                  "x": 0,
+                  "y": 0
+                }
+              },
+              "from": {
+                "type": "fixed",
+                "position": {
+                  "x": 0,
+                  "y": 0
+                }
+              },
+              "to": {
+                "type": "polar",
+                "angleFrom": {
+                  "type": "id",
+                  "id": "striker"
+                },
+                "angleOffset": {
+                  "$mul": [
+                    "$strikeSide.sign",
+                    -90
+                  ]
+                },
+                "radius": 1
+              },
+              "margin": 0.5
+            }
+          ]
+        }
+      }
+    ],
+    "kefka-ring": [
+      {
+        "when": {
+          "type": "gameplay_role",
+          "role": "damage"
+        },
+        "target": {
+          "type": "polar",
+          "angleFacing": {
+            "type": "id",
+            "id": "kefka"
+          },
+          "angleOffset": {
+            "$add": [
+              90,
+              "$turn"
+            ]
+          },
+          "radius": 3.8
+        }
+      },
+      {
+        "target": {
+          "type": "polar",
+          "angleFacing": {
+            "type": "id",
+            "id": "kefka"
+          },
+          "angleOffset": {
+            "$add": [
+              -90,
+              "$turn"
+            ]
+          },
+          "radius": 3.8
+        }
+      }
+    ],
+    "soak-side": [
+      {
+        "when": {
+          "type": "mechanical_role",
+          "role": "side-left"
+        },
+        "target": {
+          "type": "polar",
+          "angleFacing": {
+            "type": "id",
+            "id": "kefka"
+          },
+          "angleOffset": -90,
+          "radius": 3.8
+        }
+      },
+      {
+        "target": {
+          "type": "polar",
+          "angleFacing": {
+            "type": "id",
+            "id": "kefka"
+          },
+          "angleOffset": 90,
+          "radius": 3.8
+        }
+      }
+    ],
+    "big-bang-clear": [
+      {
+        "target": {
+          "type": "polar",
+          "angleFrom": {
+            "type": "self"
+          },
+          "radius": 7.0
+        }
+      }
+    ],
+    "void-blizzard-orbit": [
+      {
+        "live": true,
+        "target": {
+          "type": "polar",
+          "angleFrom": {
+            "type": "self"
+          },
+          "radius": 7.0,
+          "angleOffset": 25
+        }
+      }
     ]
   },
   "enemyTemplates": {
@@ -3757,7 +3717,30 @@
         "replaceShape": true,
         "rotate": false
       },
-      "botAvoidRadius": 1.4
+      "botAvoidRadius": 1.4,
+      "hideName": true
+    },
+    "earth-striker-large": {
+      "name": "Kefka",
+      "forceVisible": true,
+      "style": {
+        "type": "ring",
+        "radius": 3.5
+      },
+      "graphic": {
+        "image": "boss-kefka-feet",
+        "radius": 5,
+        "replaceShape": true,
+        "rotate": true
+      }
+    },
+    "knockdown-mark": {
+      "name": "Knock Down",
+      "invisible": true,
+      "style": {
+        "type": "circle",
+        "radius": 0.1
+      }
     }
   },
   "players": [
@@ -4201,7 +4184,10 @@
       "id": "l1-soakers",
       "at": 24050,
       "type": "recalculate_roles",
-      "group": "soakers-l1"
+      "group": "soakers",
+      "params": {
+        "lasers": 1
+      }
     },
     {
       "id": "l1-1-holder",
@@ -4324,7 +4310,10 @@
       "id": "l2-soakers",
       "at": 31600,
       "type": "recalculate_roles",
-      "group": "soakers-l2"
+      "group": "soakers",
+      "params": {
+        "lasers": 2
+      }
     },
     {
       "id": "l2-1-holder",
@@ -4691,7 +4680,10 @@
       "id": "l3a-soakers",
       "at": 51200,
       "type": "recalculate_roles",
-      "group": "soakers-l3a"
+      "group": "soakers",
+      "params": {
+        "lasers": 3
+      }
     },
     {
       "id": "l3a-1-holder",
@@ -4961,7 +4953,10 @@
       "id": "l3b-soakers",
       "at": 59200,
       "type": "recalculate_roles",
-      "group": "soakers-l3b"
+      "group": "soakers",
+      "params": {
+        "lasers": 3
+      }
     },
     {
       "id": "l3b-1-holder",
@@ -5219,7 +5214,10 @@
       "id": "l3c-soakers",
       "at": 64200,
       "type": "recalculate_roles",
-      "group": "soakers-l3c"
+      "group": "soakers",
+      "params": {
+        "lasers": 3
+      }
     },
     {
       "id": "l3c-1-holder",
@@ -5581,7 +5579,7 @@
       "id": "thunder-2-positions",
       "at": 75400,
       "type": "recalculate_positions",
-      "group": "thunder-bait-solo"
+      "group": "thunder-bait-swap"
     },
     {
       "id": "thunder-2-pre-heal",
@@ -5629,7 +5627,10 @@
       "id": "l4a-soakers",
       "at": 83350,
       "type": "recalculate_roles",
-      "group": "soakers-l4a"
+      "group": "soakers",
+      "params": {
+        "lasers": 3
+      }
     },
     {
       "id": "l4a-1-holder",
@@ -5899,7 +5900,10 @@
       "id": "l4b-soakers",
       "at": 91350,
       "type": "recalculate_roles",
-      "group": "soakers-l4b"
+      "group": "soakers",
+      "params": {
+        "lasers": 3
+      }
     },
     {
       "id": "l4b-1-holder",
@@ -6157,7 +6161,10 @@
       "id": "l4c-soakers",
       "at": 96350,
       "type": "recalculate_roles",
-      "group": "soakers-l4c"
+      "group": "soakers",
+      "params": {
+        "lasers": 3
+      }
     },
     {
       "id": "l4c-1-holder",
@@ -6422,7 +6429,7 @@
         "angle": "$strike3Angle.angle",
         "radius": 9.2
       },
-      "expiresAfter": 25600
+      "expiresAfter": 18600
     },
     {
       "id": "final-chaos-cast",
@@ -6452,7 +6459,10 @@
       "id": "final-chaos-first-dodge",
       "at": 102350,
       "type": "recalculate_positions",
-      "group": "$chaosCast.first"
+      "group": "chaos-dodge",
+      "params": {
+        "turn": "$chaosCast.firstTurn"
+      }
     },
     {
       "id": "final-strike-cast",
@@ -6482,7 +6492,10 @@
       "id": "final-chaos-second-dodge",
       "at": 107350,
       "type": "recalculate_positions",
-      "group": "$chaosCast.second"
+      "group": "chaos-dodge-safe",
+      "params": {
+        "turn": "$chaosCast.secondTurn"
+      }
     },
     {
       "id": "final-echo-triple-positions",
@@ -6551,7 +6564,10 @@
       "id": "l5a-soakers",
       "at": 111900,
       "type": "recalculate_roles",
-      "group": "soakers-l5a"
+      "group": "soakers",
+      "params": {
+        "lasers": 2
+      }
     },
     {
       "id": "l5a-1-holder",
@@ -6748,7 +6764,10 @@
       "id": "l5b-soakers",
       "at": 119450,
       "type": "recalculate_roles",
-      "group": "soakers-l5b"
+      "group": "soakers",
+      "params": {
+        "lasers": 1
+      }
     },
     {
       "id": "l5b-1-holder",
@@ -6864,6 +6883,265 @@
         "type": "all"
       },
       "full": true
+    },
+    {
+      "id": "final-slam-striker-move",
+      "at": 120950,
+      "type": "spawn_enemy",
+      "enemyId": "striker",
+      "enemy": "earth-striker",
+      "position": {
+        "type": "polar",
+        "angle": "$slam2Angle.angle",
+        "radius": 9.2
+      },
+      "expiresAfter": 6500
+    },
+    {
+      "id": "final-slam-stage",
+      "at": 121000,
+      "type": "recalculate_positions",
+      "group": "final-lasers"
+    },
+    {
+      "id": "soak-order-roll",
+      "at": 127450,
+      "type": "set_mechanic",
+      "mechanic": "$soakOrder.mechanic"
+    },
+    {
+      "id": "kefka-spawn",
+      "at": 127450,
+      "type": "spawn_enemy",
+      "enemyId": "kefka",
+      "enemy": "earth-striker-large",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "facing": "$slam2Angle.facing"
+    },
+    {
+      "id": "soak-sides-roles",
+      "at": 127460,
+      "type": "recalculate_roles",
+      "group": "soak-sides"
+    },
+    {
+      "id": "soak-pairs-roles",
+      "at": 127470,
+      "type": "recalculate_roles",
+      "group": "soak-pairs"
+    },
+    {
+      "id": "kefka-stack-positions",
+      "at": 127500,
+      "type": "recalculate_positions",
+      "group": "kefka-ring",
+      "params": {
+        "turn": 0
+      }
+    },
+    {
+      "id": "blizzard-cast",
+      "at": 130450,
+      "type": "start_cast",
+      "source": "boss-small",
+      "cast": "blizzard"
+    },
+    {
+      "id": "pre-blizzard-heal",
+      "at": 132450,
+      "type": "heal",
+      "target": {
+        "type": "all"
+      },
+      "full": true
+    },
+    {
+      "id": "kd-target-roles",
+      "at": 134500,
+      "type": "recalculate_roles",
+      "group": "kd-targets"
+    },
+    {
+      "id": "kd-group-roles",
+      "at": 134510,
+      "type": "recalculate_roles",
+      "group": "kd-groups"
+    },
+    {
+      "id": "blizzard-rotate-positions",
+      "at": 134550,
+      "type": "recalculate_positions",
+      "group": "kefka-ring",
+      "params": {
+        "turn": 90
+      }
+    },
+    {
+      "id": "blizzard-split-positions",
+      "at": 136550,
+      "type": "recalculate_positions",
+      "group": "blizzard-split"
+    },
+    {
+      "id": "kefka-soak-1",
+      "at": 137450,
+      "type": "spawn_area",
+      "area": "kefka-soak",
+      "position": {
+        "type": "polar",
+        "radius": 3.8,
+        "angle": {
+          "$add": [
+            "$slam2Angle.facing",
+            {
+              "$mul": [
+                "$soakOrder.sign",
+                90
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kefka-soak-2",
+      "at": 138450,
+      "type": "spawn_area",
+      "area": "kefka-soak",
+      "position": {
+        "type": "polar",
+        "radius": 3.8,
+        "angle": {
+          "$add": [
+            "$slam2Angle.facing",
+            {
+              "$mul": [
+                "$soakOrder.sign",
+                -90
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kefka-soak-3",
+      "at": 139450,
+      "type": "spawn_area",
+      "area": "kefka-soak",
+      "position": {
+        "type": "polar",
+        "radius": 3.8,
+        "angle": {
+          "$add": [
+            "$slam2Angle.facing",
+            {
+              "$mul": [
+                "$soakOrder.sign",
+                90
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kefka-soak-4",
+      "at": 140450,
+      "type": "spawn_area",
+      "area": "kefka-soak",
+      "position": {
+        "type": "polar",
+        "radius": 3.8,
+        "angle": {
+          "$add": [
+            "$slam2Angle.facing",
+            {
+              "$mul": [
+                "$soakOrder.sign",
+                -90
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kd2-pick",
+      "at": 138650,
+      "type": "select_group",
+      "name": "kd-pick-2",
+      "replayId": "knockdown-2-target",
+      "selector": {
+        "type": "random",
+        "count": 1,
+        "from": {
+          "type": "with_status",
+          "status": "knockdown-target"
+        }
+      }
+    },
+    {
+      "id": "kd2-mark",
+      "at": 138650,
+      "type": "apply_status",
+      "target": {
+        "type": "from_group",
+        "group": "kd-pick-2"
+      },
+      "status": "knockdown-marked"
+    },
+    {
+      "id": "kd2-cast",
+      "at": 138650,
+      "type": "start_cast",
+      "source": "boss-large",
+      "cast": "knock-down",
+      "facing": {
+        "type": "with_status",
+        "status": "knockdown-marked"
+      }
+    },
+    {
+      "id": "soak-after-1-positions",
+      "at": 138550,
+      "type": "recalculate_positions",
+      "group": "soak-after-1"
+    },
+    {
+      "id": "soak-after-2-positions",
+      "at": 139550,
+      "type": "recalculate_positions",
+      "group": "soak-after-2"
+    },
+    {
+      "id": "void-blizzard-cast",
+      "at": 143650,
+      "type": "start_cast",
+      "source": "boss-small",
+      "cast": "void-blizzard"
+    },
+    {
+      "id": "big-bang-cast",
+      "at": 143650,
+      "type": "start_cast",
+      "source": "boss-large",
+      "cast": "big-bang"
+    },
+    {
+      "id": "big-bang-clear-positions",
+      "at": 143700,
+      "type": "recalculate_positions",
+      "group": "big-bang-clear"
+    },
+    {
+      "id": "void-blizzard-orbit-positions",
+      "at": 146150,
+      "type": "recalculate_positions",
+      "group": "void-blizzard-orbit"
     },
     {
       "id": "thunder-2-gather",
@@ -7004,6 +7282,36 @@
       },
       "status": "tank-immunity",
       "duration": 10000
+    },
+    {
+      "id": "final-chaos-call",
+      "at": 102360,
+      "type": "set_shotcall",
+      "text": "${chaosCast.call}",
+      "duration": 3400
+    },
+    {
+      "id": "final-strike-call-stack",
+      "at": 105850,
+      "type": "set_shotcall",
+      "text": "${strike3Angle.stack}",
+      "duration": 3000,
+      "ifMechanic": "strike-right"
+    },
+    {
+      "id": "final-strike-call-triple",
+      "at": 105850,
+      "type": "set_shotcall",
+      "text": "${strike3Angle.triple}",
+      "duration": 3000,
+      "ifMechanic": "strike-left"
+    },
+    {
+      "id": "final-slam-call",
+      "at": 121950,
+      "type": "set_shotcall",
+      "text": "${slam2Angle.perp}",
+      "duration": 3000
     }
   ],
   "mechanicalRoles": {
@@ -7173,87 +7481,24 @@
         }
       ]
     },
-    "soakers-l1": {
+    "soakers": {
       "soaker": {
-        "type": "or",
-        "conditions": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-1"
-          }
-        ]
-      }
-    },
-    "soakers-l2": {
-      "soaker": {
-        "type": "or",
-        "conditions": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-1"
-          },
-          {
-            "type": "mechanical_role",
-            "role": "bait-2"
-          }
-        ]
-      }
-    },
-    "soakers-l3a": {
-      "soaker": {
-        "type": "or",
-        "conditions": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-1"
-          },
-          {
-            "type": "mechanical_role",
-            "role": "bait-2"
-          },
-          {
-            "type": "mechanical_role",
-            "role": "bait-3"
-          }
-        ]
-      }
-    },
-    "soakers-l3b": {
-      "soaker": {
-        "type": "or",
-        "conditions": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-4"
-          },
-          {
-            "type": "mechanical_role",
-            "role": "bait-2"
-          },
-          {
-            "type": "mechanical_role",
-            "role": "bait-3"
-          }
-        ]
-      }
-    },
-    "soakers-l3c": {
-      "soaker": {
-        "type": "or",
-        "conditions": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-4"
-          },
-          {
-            "type": "mechanical_role",
-            "role": "bait-5"
-          },
-          {
-            "type": "mechanical_role",
-            "role": "bait-3"
-          }
-        ]
+        "type": "first_in_order",
+        "order": [
+          "bait-1",
+          "bait-2",
+          "bait-3",
+          "bait-4",
+          "bait-5",
+          "bait-6",
+          "bait-7",
+          "bait-8"
+        ],
+        "among": {
+          "type": "has_status",
+          "status": "crust"
+        },
+        "count": "$lasers"
       }
     },
     "orb-picks": {
@@ -7426,86 +7671,195 @@
         ]
       }
     },
-    "soakers-l4a": {
-      "soaker": {
+    "soak-sides": {
+      "side-left": {
         "type": "or",
         "conditions": [
           {
-            "type": "mechanical_role",
-            "role": "bait-4"
+            "type": "gameplay_role",
+            "role": "healer"
           },
+          [
+            {
+              "type": "gameplay_role",
+              "role": "damage"
+            },
+            {
+              "type": "damage_position",
+              "position": "ranged"
+            }
+          ]
+        ]
+      },
+      "side-right": {
+        "type": "or",
+        "conditions": [
           {
-            "type": "mechanical_role",
-            "role": "bait-5"
+            "type": "gameplay_role",
+            "role": "tank"
           },
-          {
-            "type": "mechanical_role",
-            "role": "bait-6"
-          }
+          [
+            {
+              "type": "gameplay_role",
+              "role": "damage"
+            },
+            {
+              "type": "damage_position",
+              "position": "melee"
+            }
+          ]
         ]
       }
     },
-    "soakers-l4b": {
-      "soaker": {
+    "soak-pairs": {
+      "soak-s1": {
         "type": "or",
         "conditions": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-7"
-          },
-          {
-            "type": "mechanical_role",
-            "role": "bait-5"
-          },
-          {
-            "type": "mechanical_role",
-            "role": "bait-6"
-          }
+          [
+            {
+              "type": "mechanic",
+              "mechanic": "soak-left-first"
+            },
+            {
+              "type": "mechanical_role",
+              "role": "side-left"
+            }
+          ],
+          [
+            {
+              "type": "mechanic",
+              "mechanic": "soak-right-first"
+            },
+            {
+              "type": "mechanical_role",
+              "role": "side-right"
+            }
+          ]
+        ]
+      },
+      "soak-s2": {
+        "type": "or",
+        "conditions": [
+          [
+            {
+              "type": "mechanic",
+              "mechanic": "soak-left-first"
+            },
+            {
+              "type": "mechanical_role",
+              "role": "side-right"
+            }
+          ],
+          [
+            {
+              "type": "mechanic",
+              "mechanic": "soak-right-first"
+            },
+            {
+              "type": "mechanical_role",
+              "role": "side-left"
+            }
+          ]
         ]
       }
     },
-    "soakers-l4c": {
-      "soaker": {
-        "type": "or",
-        "conditions": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-7"
-          },
-          {
-            "type": "mechanical_role",
-            "role": "bait-8"
-          },
-          {
-            "type": "mechanical_role",
-            "role": "bait-6"
-          }
-        ]
-      }
+    "kd-targets": {
+      "kd-cast-target": [
+        {
+          "type": "cast_target",
+          "cast": "knock-down"
+        }
+      ]
     },
-    "soakers-l5a": {
-      "soaker": {
+    "kd-groups": {
+      "kd-first": {
         "type": "or",
         "conditions": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-7"
-          },
-          {
-            "type": "mechanical_role",
-            "role": "bait-8"
-          }
+          [
+            {
+              "type": "gameplay_role",
+              "role": "damage"
+            },
+            {
+              "type": "player_condition",
+              "player": {
+                "type": "mechanical_role",
+                "role": "kd-cast-target"
+              },
+              "condition": {
+                "type": "gameplay_role",
+                "role": "damage"
+              }
+            }
+          ],
+          [
+            {
+              "type": "not",
+              "condition": {
+                "type": "gameplay_role",
+                "role": "damage"
+              }
+            },
+            {
+              "type": "player_condition",
+              "player": {
+                "type": "mechanical_role",
+                "role": "kd-cast-target"
+              },
+              "condition": {
+                "type": "not",
+                "condition": {
+                  "type": "gameplay_role",
+                  "role": "damage"
+                }
+              }
+            }
+          ]
         ]
-      }
-    },
-    "soakers-l5b": {
-      "soaker": {
+      },
+      "kd-second": {
         "type": "or",
         "conditions": [
-          {
-            "type": "mechanical_role",
-            "role": "bait-8"
-          }
+          [
+            {
+              "type": "gameplay_role",
+              "role": "damage"
+            },
+            {
+              "type": "player_condition",
+              "player": {
+                "type": "mechanical_role",
+                "role": "kd-cast-target"
+              },
+              "condition": {
+                "type": "not",
+                "condition": {
+                  "type": "gameplay_role",
+                  "role": "damage"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "type": "not",
+              "condition": {
+                "type": "gameplay_role",
+                "role": "damage"
+              }
+            },
+            {
+              "type": "player_condition",
+              "player": {
+                "type": "mechanical_role",
+                "role": "kd-cast-target"
+              },
+              "condition": {
+                "type": "gameplay_role",
+                "role": "damage"
+              }
+            }
+          ]
         ]
       }
     }
