@@ -28,6 +28,7 @@ export interface Player extends Entity {
   /** While true, a bot with no position rule closes in on its focused enemy and stands just outside its indicator. */
   followFocus?: boolean;
   moveSpeed: number;
+  moving?: boolean;
   controlled: boolean;
   statuses: StatusInstance[];
 }

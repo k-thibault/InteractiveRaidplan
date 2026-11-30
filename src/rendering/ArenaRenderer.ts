@@ -11,7 +11,7 @@ import { resolveTetherStyle } from '../mechanics/Tether';
 import { entityRadius } from '../entities/Entity';
 import { findEntity } from '../mechanics/Selector';
 import { shownWhileHidden, type Enemy } from '../entities/Enemy';
-import { displayedGraphic } from '../mechanics/Cast';
+import { displayedGraphic, type ActiveCast } from '../mechanics/Cast';
 
 interface StatusHitArea {
   x: number;
@@ -187,6 +187,7 @@ export class ArenaRenderer {
       } else { context.moveTo(point.x, point.y); context.arc(point.x, point.y, effect.radius * scale, effect.rotation - effect.angle * Math.PI / 360, effect.rotation + effect.angle * Math.PI / 360); context.closePath(); }
       context.fill();
     }
+    for (const cast of state.casts) this.drawTargetIndicator(cast, state, scale, toCanvas);
     context.restore();
     this.drawBorder(state.arena, toCanvas, scale);
     const hasControlled = state.players.some((candidate) => candidate.controlled);
@@ -194,7 +195,7 @@ export class ArenaRenderer {
     const hideEnemies = this.hideEnemies && hasControlled;
     this.drawTethers(state, hideUncontrolled, hideEnemies, scale, toCanvas);
     for (const enemy of state.enemies) {
-      if (hideEnemies && !shownWhileHidden(enemy, state.casts)) continue;
+      if (enemy.invisible || (hideEnemies && !shownWhileHidden(enemy, state.casts))) continue;
       this.drawUnit({ ...enemy, graphic: displayedGraphic(enemy, state.casts) }, '#ff7757', scale, toCanvas, true);
     }
     for (const player of state.players) {
@@ -204,6 +205,21 @@ export class ArenaRenderer {
     for (const graphic of state.worldGraphics) this.drawWorldGraphic(graphic, state, scale, toCanvas);
     this.drawControlledStatuses(state, scale);
     this.updateShotcall(state);
+  }
+
+  /** Draws a cast's target circle at the target's live position. */
+  private drawTargetIndicator(cast: ActiveCast, state: GameState, scale: number, toCanvas: (x: number, y: number) => { x: number; y: number }): void {
+    const target = cast.targetIndicator && cast.targetId !== undefined ? findEntity(state, cast.targetId) : undefined;
+    if (!cast.targetIndicator || !target) return;
+    const point = toCanvas(target.position.x, target.position.y);
+    const color = cast.targetIndicator.color ?? DEFAULT_TELEGRAPH_COLOR;
+    this.context.fillStyle = hexToRgba(color, .28);
+    this.context.strokeStyle = hexToRgba(color, .85);
+    this.context.lineWidth = Math.max(1.5, scale * .06);
+    this.context.beginPath();
+    this.context.arc(point.x, point.y, cast.targetIndicator.radius * scale, 0, Math.PI * 2);
+    this.context.fill();
+    this.context.stroke();
   }
 
   /** Draws tether lines under units, hiding links to hidden bots and enemies. */

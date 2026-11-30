@@ -25,7 +25,7 @@ export type PositionTarget =
   /** Select a fixed marker id or geometric query, optionally nudged by `offset`. */
   | { type: 'marker'; marker?: string; query?: string | MarkerQuery; offset?: { x: number; y: number } }
   /** `angleFrom` uses an entity bearing and `angleFacing` the direction an entity faces; `originEntity` centres the point on an entity; `angleTowards.by` offsets toward (or away when negative) another bearing. */
-  | { type: 'polar'; angle?: number | string; angleFrom?: EntityReference; angleFacing?: EntityReference; originEntity?: EntityReference; angleTowards?: { entity: EntityReference; by: number | string }; radius: number | string; origin?: { x: number; y: number }; angleOffset?: number | string }
+  | { type: 'polar'; angle?: number | string; angleFrom?: EntityReference; angleFacing?: EntityReference; originEntity?: EntityReference; angleTowards?: { entity: EntityReference; by: number | string }; radius: number | string; origin?: { x: number; y: number }; angleOffset?: number | string; /** Evenly spaces ordered roles around the circle. */ slot?: { order: string[]; offset?: number } }
   /** Where the ray from `origin` (default centre) at compass `angle` meets the arena border, pulled back by `inset`. */
   | { type: 'edge'; angle?: number | string; angleFrom?: EntityReference; /** Bearing from `origin` to this point, e.g. a marker picked by a query. */ angleTo?: PositionTarget; inset?: number | string; origin?: { x: number; y: number }; /** Degrees added to the bearing, e.g. 180 for the border directly opposite `angleFrom`. */ angleOffset?: number | string }
   /** A point on the line from `a` to `b`: `t` 0 is `a`, 1 is `b`, default 0.5. */

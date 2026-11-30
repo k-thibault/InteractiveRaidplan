@@ -25,6 +25,8 @@ The arena displays players, enemies, markers, attack areas, and active cast bars
 - Circle, cone, and donut attacks, casts, markers, arena boundaries, and visual resources.
 - Player health, status effects and stacks, damage, control effects, and forced movement.
 - Cast-specific caster graphics and capped batches with queued effects.
+- Target indicators and invisible enemies with persistent markers.
+- Parameterized role and position rules, ordered role picks.
 - Bot movement and role-based positioning to simulate the rest of the party.
 - Randomized mechanics with repeatable runs through the seed control.
 - Tethers linking entities, with passing, break conditions, and length-based styling.

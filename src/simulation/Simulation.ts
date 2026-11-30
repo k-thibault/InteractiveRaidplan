@@ -72,7 +72,7 @@ export class Simulation {
     this.roleEvaluator = new MechanicalRoleEvaluator(encounter.mechanicalRoles, <T>(value: T) => randomContext.resolve(value));
     this.positionEvaluator = new PositionEvaluator(encounter.positions, <T>(value: T) => randomContext.resolve(value), encounter.markerQueries);
     this.facingEvaluator = new FacingEvaluator(encounter.facing, <T>(value: T) => randomContext.resolve(value), (target, state, self) => this.positionEvaluator.resolveTarget(target, state, self));
-    const recalculateRoles = (group?: string) => this.logRoleChanges(this.roleEvaluator.recalculate(this.state, group));
+    const recalculateRoles = (group?: string, params?: Record<string, number>) => this.logRoleChanges(this.roleEvaluator.recalculate(this.state, group, params));
     const recalculateFacing = (group?: string) => this.facingEvaluator.recalculate(this.state, group);
     this.executor = new MechanicExecutor(this.state, this.random, encounter.statuses, encounter.casts, randomContext, encounter.areas, recalculateRoles, (group, params) => this.positionEvaluator.recalculate(this.state, group, params), encounter.enemyTemplates, options.replayOutcomes, options.debug, recalculateFacing, encounter.batches, encounter.tethers);
     // Apply initial facing rules, then point unconfigured bots toward the boss.
@@ -88,7 +88,7 @@ export class Simulation {
         if (event.rollGroups) this.executor.rollGroups(event.rollGroups, event.id);
         const resolved = randomContext.resolve(event);
         if (resolved.ifMechanic !== undefined && ![resolved.ifMechanic].flat().includes(this.state.currentMechanic ?? '')) return;
-        if (resolved.type === 'recalculate_roles') recalculateRoles(resolved.group);
+        if (resolved.type === 'recalculate_roles') recalculateRoles(resolved.group, resolved.params);
         else if (resolved.type === 'recalculate_positions') this.positionEvaluator.recalculate(this.state, resolved.group, resolved.params);
         else if (resolved.type === 'recalculate_facing') recalculateFacing(resolved.group);
         else if (resolved.type === 'release_positions') this.positionEvaluator.release(selectPlayers(resolved.target, this.state, this.random));
@@ -133,6 +133,7 @@ export class Simulation {
 
   tick(deltaMs: number): void {
     if (!this.state.running || this.state.completed) return;
+    const positionsBefore = this.state.players.map((player) => ({ x: player.position.x, y: player.position.y }));
     // The controlled player moves first so every mechanic this tick sees the same position in live play and in replay.
     this.driver?.step(this.ticks, deltaMs / 1000);
     this.ticks += 1;
@@ -188,6 +189,7 @@ export class Simulation {
     this.followManager.update(this.state);
     this.driver?.afterBots?.(this.ticks);
     this.executor.resolveArenaEdge();
+    this.state.players.forEach((player, index) => { player.moving = player.position.x !== positionsBefore[index].x || player.position.y !== positionsBefore[index].y; });
     this.executor.updateProximity();
     // Last, so tethers see where everyone ended up this tick (and who just died).
     this.executor.updateTethers();

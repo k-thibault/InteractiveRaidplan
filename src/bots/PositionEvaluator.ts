@@ -134,6 +134,10 @@ export class PositionEvaluator {
         const entity = this.entity(target.angleFrom, state, player);
         if (!entity) return undefined;
         angle = toPolarAngle(entity.position, centre ?? { x: 0, y: 0 });
+      } else if (target.slot) {
+        const index = player ? target.slot.order.findIndex((role) => player.mechanicalRoles.includes(role)) : -1;
+        if (index === -1) return undefined;
+        angle = (target.slot.offset ?? 0) + (index * 360) / target.slot.order.length;
       } else if (target.angle !== undefined) {
         angle = this.resolveValue(this.substituteParams(target.angle, params));
       }
@@ -384,8 +388,14 @@ export class PositionEvaluator {
     return pickMarker(state.markers, from, query, (point) => this.resolve(point, state, params, player, origin));
   }
 
+  /** Resolves named parameters in nested values. */
   private substituteParams<T>(value: T, params?: Record<string, number>): T {
-    if (typeof value !== 'string' || !params) return value;
+    if (!params) return value;
+    if (Array.isArray(value)) return value.map((item) => this.substituteParams(item, params)) as T;
+    if (typeof value === 'object' && value !== null) return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, this.substituteParams(item, params)])) as T;
+    if (typeof value !== 'string') return value;
+    const whole = /^\$(\w+)$/.exec(value);
+    if (whole && params[whole[1]] !== undefined) return params[whole[1]] as T;
     let result = value as string;
     for (const [key, paramValue] of Object.entries(params)) result = result.replaceAll(`$${key}`, String(paramValue));
     return result as T;

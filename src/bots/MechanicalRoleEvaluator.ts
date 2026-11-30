@@ -15,6 +15,8 @@ export type Condition =
   | { type: 'mechanical_role'; role: string }
   | { type: 'mechanic'; mechanic: string }
   | { type: 'active_cast'; cast: string; source?: string }
+  /** True for the player an active cast of this type is locked onto. */
+  | { type: 'cast_target'; cast: string }
   | { type: 'active_area'; mechanic?: string; element?: string }
   /** True if this player's current facing points towards/away from `source`. See `PlayerSelector`'s `facing` type. */
   | { type: 'facing'; source: FacingSource; mode: 'towards' | 'away'; tolerance?: number }
@@ -26,7 +28,9 @@ export type Condition =
   /** Matches a tether source by numeric rank; negative ranks count from the end. */
   | { type: 'tether_source_rank'; source: string; rank: number }
   /** Selects a living role holder by priority order; calculate the role in an earlier group. */
-  | { type: 'ranked'; role: string; order: string[]; rank?: number };
+  | { type: 'ranked'; role: string; order: string[]; rank?: number }
+  /** Matches up to `count` living players in `order` who satisfy `among`. */
+  | { type: 'first_in_order'; order: string[]; among?: ConditionExpression; count: number | string };
 
 /** A role ending in `*` matches any held role with that prefix, e.g. `orb-*`. */
 function hasRole(player: Player, role: string): boolean {
@@ -51,13 +55,20 @@ export class MechanicalRoleEvaluator {
 
   private readonly resolveValue: <T>(value: T) => T;
 
+  private params?: Record<string, number>;
+
   /** `resolveValue` expands random-group references, e.g. a `has_status` whose status is rolled per attempt. */
   constructor(definitions: MechanicalRoleDefinitions = {}, resolveValue: <T>(value: T) => T = (value) => value) {
     this.definitions = definitions;
     this.resolveValue = resolveValue;
   }
 
-  recalculate(state: GameState, group?: string): RoleChange[] {
+  recalculate(state: GameState, group?: string, params?: Record<string, number>): RoleChange[] {
+    this.params = params;
+    try { return this.recalculateGroups(state, group); } finally { this.params = undefined; }
+  }
+
+  private recalculateGroups(state: GameState, group?: string): RoleChange[] {
     const definition = group ? this.definitions[group] : undefined;
     const groups = definition ? [definition] : Object.values(this.definitions);
     const roleKeys = new Set(groups.flatMap((current) => Object.keys(current)));
@@ -99,6 +110,7 @@ export class MechanicalRoleEvaluator {
       case 'mechanical_role': return hasRole(player, condition.role);
       case 'mechanic': return state.currentMechanic === condition.mechanic;
       case 'active_cast': return state.casts.some((cast) => cast.definitionId === condition.cast && (!condition.source || cast.sourceId === condition.source));
+      case 'cast_target': return state.casts.some((cast) => cast.definitionId === condition.cast && cast.targetId === player.id);
       case 'active_area': return state.effects.some((effect) =>
         effect.resolvedAt === undefined &&
         (condition.mechanic === undefined || effect.mechanic === condition.mechanic) &&
@@ -122,6 +134,15 @@ export class MechanicalRoleEvaluator {
           .filter((candidate) => candidate.alive && candidate.mechanicalRoles.includes(condition.role))
           .sort((a, b) => rankOf(a) - rankOf(b));
         return holders.indexOf(player) === (condition.rank ?? 0);
+      }
+      case 'first_in_order': {
+        const count = typeof condition.count === 'string' ? this.params?.[condition.count.replace(/^\$/, '')] ?? 0 : condition.count;
+        const orderOf = (candidate: Player) => condition.order.findIndex((role) => candidate.mechanicalRoles.includes(role));
+        const first = state.players
+          .filter((candidate) => candidate.alive && orderOf(candidate) !== -1 && (!condition.among || this.matches(condition.among, candidate, state)))
+          .sort((a, b) => orderOf(a) - orderOf(b))
+          .slice(0, count);
+        return first.includes(player);
       }
       case 'tether_source_rank': {
         const sources = [...new Set(state.tethers.map((tether) => tether.sourceId))]

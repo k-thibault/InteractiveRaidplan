@@ -18,7 +18,11 @@ export interface CastDefinition {
   revealCaster?: boolean;
   /** Drawn in place of the caster's graphic until the cast completes. */
   casterGraphic?: CasterGraphic;
+  /** Draws a circle that follows the locked target until the cast completes. */
+  targetIndicator?: TargetIndicator;
 }
+
+export interface TargetIndicator { radius: number; color?: string; }
 
 /** Targeting resolves once at cast start. */
 export type CastFacing =
@@ -27,7 +31,7 @@ export type CastFacing =
   /** The living player furthest from the caster when the cast starts. */
   | { type: 'farthest_player'; replayable?: boolean }
   /** Targets a status holder, optionally falling back to a random player. */
-  | { type: 'with_status'; status: string; fallback?: 'random_player'; replayable?: boolean }
+  | { type: 'with_status'; status: string; fallback?: 'random_player'; pick?: 'first' | 'random'; replayable?: boolean }
   | { type: 'entity'; id: string; replayable?: boolean }
   /** Follows a matching tether target; passes redirect the cast. */
   | { type: 'tether'; tether?: string; pick?: 'oldest' | 'nearest' | 'farthest' };
@@ -50,6 +54,8 @@ export interface ActiveCast {
   revealsCaster?: boolean;
   /** Copied from the definition when the cast starts. */
   casterGraphic?: CasterGraphic;
+  /** Copied from the definition when the cast starts. */
+  targetIndicator?: TargetIndicator;
   /** From the start event; the cast's effects read them as `$castParams.<name>`. */
   params?: Record<string, number>;
 }

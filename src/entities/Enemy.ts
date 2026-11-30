@@ -16,6 +16,8 @@ export interface Enemy extends Entity {
   forceVisible?: boolean;
   /** Bots route around this enemy, keeping at least this distance. */
   botAvoidRadius?: number;
+  /** Never drawn, e.g. a marker left where something happened. */
+  invisible?: boolean;
 }
 
 /** Whether an enemy is still drawn while enemies are hidden. */
@@ -32,4 +34,8 @@ export interface EnemyTemplate {
   forceVisible?: boolean;
   /** Bots route around this enemy, keeping at least this distance. */
   botAvoidRadius?: number;
+  /** Never drawn, e.g. a marker left where something happened. */
+  invisible?: boolean;
+  /** Compass heading at spawn; unset faces the nearest player. */
+  facing?: number;
 }

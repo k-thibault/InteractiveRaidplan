@@ -34,7 +34,7 @@ export interface KnockEvent extends BaseEvent, KnockParams { type: 'knock'; targ
 export interface StartFollowEvent extends BaseEvent, FollowInput { type: 'start_follow'; source?: string; }
 /** See `StopFollowEffect`. Defaults to the boss. */
 export interface StopFollowEvent extends BaseEvent { type: 'stop_follow'; source?: string; }
-export interface RecalculateRolesEvent extends BaseEvent { type: 'recalculate_roles'; group?: string; }
+export interface RecalculateRolesEvent extends BaseEvent { type: 'recalculate_roles'; group?: string; params?: Record<string, number>; }
 export interface RecalculatePositionsEvent extends BaseEvent { type: 'recalculate_positions'; group?: string; params?: Record<string, number>; }
 /** Re-matches facing rules for every player and enemy. See `RecalculateFacingEffect`. */
 export interface RecalculateFacingEvent extends BaseEvent { type: 'recalculate_facing'; group?: string; }

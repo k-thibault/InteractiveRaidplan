@@ -436,6 +436,56 @@ const hit = (id: string, time: number, amount: number, type = 'physical', fatal?
   check('caster graphics are collected for preloading', imageKeys.has('pose-left') && imageKeys.has('pose-right') && imageKeys.size === 2);
 }
 
+// Cast targets
+{
+  const casts = {
+    mark: { id: 'mark', name: 'Mark', castTime: 1000, visible: true, targetIndicator: { radius: 3 }, effects: [
+      { type: 'remove_status', target: 'cast_target', status: 'single' },
+      { type: 'spawn_enemy', enemyId: 'site', enemy: 'site', position: { type: 'at_entity', entity: '$castTarget' } },
+    ] },
+  };
+  const enemyTemplates = { site: { name: 'Site', invisible: true, facing: 90 } };
+  const simulation = make({ casts: casts as never, enemyTemplates: enemyTemplates as never, players: [player('a', -8, 6, { statuses: [{ definitionId: 'single', appliedAt: 0, stacks: 1 }] }), player('b', 8, 6, { statuses: [{ definitionId: 'single', appliedAt: 0, stacks: 1 }] })] as never, events: [
+    at('go', 100, { type: 'start_cast', source: 'boss', cast: 'mark', facing: { type: 'with_status', status: 'single', pick: 'random' } }),
+    at('walk', 600, { type: 'knock', target: everyone, direction: { type: 'linear', angle: 0 }, distance: 1, duration: 100 }),
+  ] as never }, 7);
+  until(simulation, 300);
+  const cast = simulation.state.casts[0];
+  check('a cast carries its target indicator and locks a target', cast?.targetIndicator?.radius === 3 && cast.targetId !== undefined);
+  until(simulation, 1300);
+  const target = cast.targetId!;
+  const other = target === 'a' ? 'b' : 'a';
+  check('cast_target removes the status only from the locked target', find(simulation, target).statuses.length === 0 && find(simulation, other).statuses.length === 1);
+  const site = simulation.state.enemies.find((enemy) => enemy.id === 'site');
+  check('an at_entity spawn lands where the target stands when the cast ends', site !== undefined && Math.hypot(site.position.x - find(simulation, target).position.x, site.position.y - find(simulation, target).position.y) < 1e-6);
+  check('a spawned enemy takes its template facing and invisibility', site?.facing === 90 && site.invisible === true);
+}
+
+// Ordered role picks
+{
+  const order = ['r1', 'r2', 'r3'];
+  const crust = { type: 'has_status', status: 'crust' };
+  const simulation = make({ mechanicalRoles: { picks: { pick: { type: 'first_in_order', order, among: crust, count: '$n' } } } as never,
+    players: [player('a', -8, 6, { mechanicalRoles: ['r3'], statuses: [{ definitionId: 'crust', appliedAt: 0, stacks: 1 }] }), player('b', 8, 6, { mechanicalRoles: ['r1'] }), player('c', 0, 6, { mechanicalRoles: ['r2'], statuses: [{ definitionId: 'crust', appliedAt: 0, stacks: 1 }] })] as never,
+    events: [at('pick', 100, { type: 'recalculate_roles', group: 'picks', params: { n: 1 } }), at('pick-more', 300, { type: 'recalculate_roles', group: 'picks', params: { n: 2 } })] as never }, 8);
+  until(simulation, 200);
+  const holders = () => simulation.state.players.filter((candidate) => candidate.mechanicalRoles.includes('pick')).map((candidate) => candidate.id).join();
+  check('first_in_order takes the first holders in order that match, up to the param count', holders() === 'c');
+  until(simulation, 400);
+  check('a later recalculation with a larger count widens the pick', holders() === 'a,c');
+}
+
+// Stationary targets
+{
+  const casts = { freeze: { id: 'freeze', name: 'Freeze', castTime: 1000, visible: true, effects: [{ type: 'damage', target: { type: 'stationary' }, damage: { amount: 999, type: 'ice', fatal: true } }] } };
+  const positions = { run: [{ when: { type: 'mechanical_role', role: 'runner' }, target: { type: 'fixed', position: { x: 8, y: -6 } } }] };
+  const simulation = make({ casts: casts as never, positions: positions as never,
+    players: [player('a', -8, 6, { mechanicalRoles: ['runner'] }), player('b', 8, 6)] as never,
+    events: [at('run', 50, { type: 'recalculate_positions', group: 'run' }), at('freeze', 100, { type: 'start_cast', source: 'boss', cast: 'freeze' })] as never }, 9);
+  until(simulation, 1500);
+  check('a stationary cast is fatal only to players who stopped moving', find(simulation, 'b').alive === false && find(simulation, 'a').alive === true);
+}
+
 // Proximity statuses
 {
   const give = (status: string, target = 'c', time = 0) => at(`give-${status}-${target}`, time, { type: 'apply_status', target: only(target), status });

@@ -16,7 +16,8 @@ export interface DamageDefinition {
 /** `source` targets the effect source; `inside_others` excludes an area's anchor. */
 /** In tether hooks, `tethered` and `tether_source` target the current holder and source. */
 /** In proximity hooks, `proximity_target` is the player who triggered it. */
-export type EffectTarget = 'inside' | 'inside_others' | 'outside' | 'all' | 'source' | 'tethered' | 'tether_source' | 'proximity_target' | PlayerSelector;
+/** In a cast's effects, `cast_target` is the player the cast locked onto. */
+export type EffectTarget = 'inside' | 'inside_others' | 'outside' | 'all' | 'source' | 'tethered' | 'tether_source' | 'proximity_target' | 'cast_target' | PlayerSelector;
 export interface HealEffect { type: 'heal'; target: EffectTarget; amount?: number; full?: boolean; }
 export interface DamageEffect { type: 'damage'; target: EffectTarget; damage: DamageDefinition; }
 export interface ApplyStatusEffect {
@@ -58,7 +59,7 @@ export interface BatchDefinition {
   overflow?: 'queue' | 'immediate';
   effects: EffectDefinition[];
 }
-export interface RecalculateRolesEffect { type: 'recalculate_roles'; group?: string; }
+export interface RecalculateRolesEffect { type: 'recalculate_roles'; group?: string; params?: Record<string, number>; }
 export interface RecalculatePositionsEffect { type: 'recalculate_positions'; group?: string; params?: Record<string, number>; }
 /** Re-matches facing rules for every player and enemy against the `facing` definitions. */
 export interface RecalculateFacingEffect { type: 'recalculate_facing'; group?: string; }

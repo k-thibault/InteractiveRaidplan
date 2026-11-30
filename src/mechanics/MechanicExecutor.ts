@@ -13,7 +13,7 @@ import type { ApplyStatusAssignment, DistributeStatusesEffect } from './Effect';
 import type { GraphicAnchor } from './Graphic';
 import { statusDisplayName } from '../util/format';
 import type { CastDefinition, CastFacing } from './Cast';
-import { distance as pointDistance, resolvePositionValue, isTowardsPosition, isPolarPosition, fromPolar, normalize, subtract, toPolarAngle } from '../geometry/Vector2';
+import { distance as pointDistance, resolvePositionValue, isTowardsPosition, isPolarPosition, isEntityPosition, fromPolar, normalize, subtract, toPolarAngle } from '../geometry/Vector2';
 import type { PositionValue, Vector2 } from '../geometry/Vector2';
 import { DEFAULT_FACING, readFacing } from '../geometry/Facing';
 import { DEFAULT_KNOCK_DURATION, facingKnockScale } from './Knock';
@@ -60,7 +60,7 @@ export class MechanicExecutor {
   private readonly castDefinitions: Record<string, CastDefinition>;
   private readonly areaDefinitions: Record<string, AreaDefinition>;
   private readonly enemyTemplates: Record<string, EnemyTemplate>;
-  private readonly recalculateRoles: (group?: string) => void;
+  private readonly recalculateRoles: (group?: string, params?: Record<string, number>) => void;
   private readonly recalculatePositions: (group?: string, params?: Record<string, number>) => void;
   private readonly recalculateFacing: (group?: string) => void;
   private readonly batchDefinitions: Record<string, BatchDefinition>;
@@ -81,7 +81,7 @@ export class MechanicExecutor {
     casts: Record<string, CastDefinition> = {},
     randomContext: RandomContext,
     areas: Record<string, AreaDefinition> = {},
-    recalculateRoles: (group?: string) => void = () => undefined,
+    recalculateRoles: (group?: string, params?: Record<string, number>) => void = () => undefined,
     recalculatePositions: (group?: string, params?: Record<string, number>) => void = () => undefined,
     enemyTemplates: Record<string, EnemyTemplate> = {},
     replayOutcomes: Map<string, Record<string, unknown>> = new Map(),
@@ -329,6 +329,10 @@ export class MechanicExecutor {
 
   /** Resolves positions, including live `towards` targets. */
   private resolvePosition(value: PositionValue): Vector2 | undefined {
+    if (isEntityPosition(value)) {
+      const entity = findEntity(this.state, value.entity);
+      return entity ? { ...entity.position } : undefined;
+    }
     if (isPolarPosition(value) && value.angleFrom !== undefined) {
       const entity = findEntity(this.state, value.angleFrom);
       return entity ? resolvePositionValue({ ...value, angle: toPolarAngle(entity.position, value.origin ?? { x: 0, y: 0 }), angleFrom: undefined }) : undefined;
@@ -448,7 +452,7 @@ export class MechanicExecutor {
       source.facing = toPolarAngle(target.position, source.position);
       source.facingRuleActive = true;
     }
-    this.state.casts.push({ id: this.nextCastId(), definitionId: castId, sourceId, startedAt: this.state.time, completesAt: this.state.time + definition.castTime, targetId: resolved?.targetId, direction: resolved?.direction, targetPosition: resolved?.targetPosition, tetherId: resolved?.tetherId, revealsCaster: definition.revealCaster, casterGraphic: definition.casterGraphic && this.randomContext.resolve(definition.casterGraphic), params });
+    this.state.casts.push({ id: this.nextCastId(), definitionId: castId, sourceId, startedAt: this.state.time, completesAt: this.state.time + definition.castTime, targetId: resolved?.targetId, direction: resolved?.direction, targetPosition: resolved?.targetPosition, tetherId: resolved?.tetherId, revealsCaster: definition.revealCaster, casterGraphic: definition.casterGraphic && this.randomContext.resolve(definition.casterGraphic), targetIndicator: definition.targetIndicator, params });
   }
 
   /** Numbered from the live count, skipping any id still in use so finishing one cast never removes another. */
@@ -482,7 +486,8 @@ export class MechanicExecutor {
     if (facing.type === 'entity') return findEntity(this.state, facing.id);
     if (facing.type === 'random_player') return selectPlayers({ type: 'random', count: 1 }, this.state, this.random)[0];
     if (facing.type === 'with_status') {
-      const holder = selectPlayers({ type: 'with_status', status: facing.status }, this.state, this.random)[0];
+      const holders = { type: 'with_status', status: facing.status } as const;
+      const holder = selectPlayers(facing.pick === 'random' ? { type: 'random', count: 1, from: holders } : holders, this.state, this.random)[0];
       if (holder || facing.fallback !== 'random_player') return holder;
       return selectPlayers({ type: 'random', count: 1 }, this.state, this.random)[0];
     }
@@ -537,13 +542,14 @@ export class MechanicExecutor {
     const id = resolved.enemyId ?? `enemy-${this.state.enemies.length + 1}-${this.state.time}`;
     const enemy: Enemy = {
       id, type: 'enemy', name: resolved.name ?? 'Enemy', position: { ...position }, alive: true,
-      style: resolved.style, graphic: resolved.graphic, forceVisible: resolved.forceVisible, botAvoidRadius: resolved.botAvoidRadius, statuses: [],
+      style: resolved.style, graphic: resolved.graphic, forceVisible: resolved.forceVisible, botAvoidRadius: resolved.botAvoidRadius, invisible: resolved.invisible, statuses: [],
       expiresAt: resolved.expiresAfter !== undefined ? this.state.time + resolved.expiresAfter : undefined
     };
     const nearestPlayer = this.state.players
       .filter((player) => player.alive)
       .sort((a, b) => Math.hypot(a.position.x - position.x, a.position.y - position.y) - Math.hypot(b.position.x - position.x, b.position.y - position.y))[0];
-    if (nearestPlayer) enemy.facing = toPolarAngle(nearestPlayer.position, position);
+    if (resolved.facing !== undefined) enemy.facing = resolved.facing;
+    else if (nearestPlayer) enemy.facing = toPolarAngle(nearestPlayer.position, position);
     this.state.enemies.push(enemy);
     if (resolved.addToGroup) {
       const group = this.state.groups[resolved.addToGroup] ?? [];
@@ -593,7 +599,7 @@ export class MechanicExecutor {
       return;
     }
     if (resolvedEffect.type === 'set_mechanic') { this.state.currentMechanic = resolvedEffect.mechanic; return; }
-    if (resolvedEffect.type === 'recalculate_roles') { this.recalculateRoles(resolvedEffect.group); return; }
+    if (resolvedEffect.type === 'recalculate_roles') { this.recalculateRoles(resolvedEffect.group, resolvedEffect.params); return; }
     if (resolvedEffect.type === 'recalculate_positions') { this.recalculatePositions(resolvedEffect.group, resolvedEffect.params); return; }
     if (resolvedEffect.type === 'recalculate_facing') { this.recalculateFacing(resolvedEffect.group); return; }
     if (resolvedEffect.type === 'set_focus') { this.setFocus(this.effectTargets(resolvedEffect.target, inside, sourceId, cast), resolvedEffect.enemy, resolvedEffect.follow); return; }
@@ -601,7 +607,7 @@ export class MechanicExecutor {
     if (resolvedEffect.type === 'select_group') { this.selectGroup(resolvedEffect); return; }
     if (resolvedEffect.type === 'select_group_subset') { this.selectGroupSubset(resolvedEffect); return; }
     if (resolvedEffect.type === 'for_each_group') { this.forEachGroup(resolvedEffect, inside, sourceId, sourceName, cast); return; }
-    if (resolvedEffect.type === 'spawn_enemy') { this.spawnEnemy(resolvedEffect); return; }
+    if (resolvedEffect.type === 'spawn_enemy') { this.spawnEnemy(cast?.targetId === undefined ? resolvedEffect : this.randomContext.resolveAssigned(resolvedEffect, cast.targetId, 'castTarget')); return; }
     if (resolvedEffect.type === 'remove_enemy') { this.removeEnemy(resolvedEffect.id); return; }
     if (resolvedEffect.type === 'spawn_tether') { this.spawnTether(resolvedEffect, sourceId, resolvedEffect.target ? this.effectTargets(resolvedEffect.target, inside, sourceId, cast) : []); return; }
     if (resolvedEffect.type === 'remove_tether') { this.removeTether(resolvedEffect, resolvedEffect.target ? this.effectTargets(resolvedEffect.target, inside, sourceId, cast) : undefined); return; }
@@ -657,6 +663,7 @@ export class MechanicExecutor {
       if (target === 'tethered') return player.id === context?.tether?.targetId;
       if (target === 'tether_source') return player.id === context?.tether?.sourceId;
       if (target === 'proximity_target') return player.id === context?.proximity?.targetId;
+      if (target === 'cast_target') return player.id === context?.targetId;
       if (target === 'inside_others') return inside.has(player.id) && player.id !== context?.area?.sourceId;
       return target === 'inside' ? inside.has(player.id) : !inside.has(player.id);
     });

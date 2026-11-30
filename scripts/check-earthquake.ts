@@ -10,6 +10,9 @@ const priority: Record<string, number> = { h1: 4, h2: 3, mt: 2, ot: 1, m1: 4, m2
 const lasers = [{ at: 31550, soakers: 1 }, { at: 39100, soakers: 2 }, { at: 58700, soakers: 3 }, { at: 63700, soakers: 3 }, { at: 68700, soakers: 3 }, { at: 90850, soakers: 3 }, { at: 95850, soakers: 3 }, { at: 100850, soakers: 3 }, { at: 119400, soakers: 2 }, { at: 126950, soakers: 1 }];
 const rounds = [24200, 31700, 51300, 59300, 64300, 83450, 91450, 96450, 111900, 119450];
 const slamHitAts = [75200, 126950];
+const damageOf = (area: string): number => (encounter.areas![area].resolution[0].effects[0] as { damage: { amount: number } }).damage.amount;
+const soakDamage = damageOf('kefka-soak'), knockDamage = damageOf('knockdown-share'), frostDamage = damageOf('frost-aoe');
+const tally = (counts: Map<string, number>, id: string): void => { counts.set(id, (counts.get(id) ?? 0) + 1); };
 
 const problems = new Map<string, number>();
 const note = (problem: string): void => { problems.set(problem, (problems.get(problem) ?? 0) + 1); };
@@ -23,9 +26,12 @@ for (let index = 0; index < SEEDS; index += 1) {
   const hit = lasers.map(() => new Set<string>());
   const layoutSeen = new Set<number>();
   const slamHit = new Set<string>();
+  const soaks = new Map<string, number>(), knocks = new Map<string, number>();
+  let slamBearing: number | undefined;
+  let kefkaChecked = false;
   const crustSpent = new Set<string>();
   let rolesChecked = false;
-  for (let tick = 0; tick < 8700 && !sim.state.completed && sim.state.deaths.length === 0; tick += 1) {
+  for (let tick = 0; tick < Math.ceil(encounter.duration / (1000 / 60)) + 60 && !sim.state.completed && sim.state.deaths.length === 0; tick += 1) {
     sim.tick(1000 / 60);
     const { players, enemies, tethers, time } = sim.state;
 
@@ -65,6 +71,13 @@ for (let index = 0; index < SEEDS; index += 1) {
     }
 
     const striker = enemies.find((e) => e.id === 'striker');
+    if (striker && time > 121000) slamBearing = exactBearing(striker.position);
+    const kefka = enemies.find((e) => e.id === 'kefka');
+    if (kefka && !kefkaChecked) {
+      kefkaChecked = true;
+      const turned = (((kefka.facing! - (slamBearing ?? 0) - 180) % 360) + 360) % 360;
+      if (Math.hypot(kefka.position.x, kefka.position.y) > 0.01 || Math.min(turned, 360 - turned) > 0.5) note('kefka does not spawn in the middle facing away from the slam position');
+    }
     if (striker && slamHitAts.some((at) => time >= at - 10 && time < at - 10 + 17)) {
       const length = Math.hypot(striker.position.x, striker.position.y);
       for (const p of players) if (Math.abs(p.position.x * striker.position.y - p.position.y * striker.position.x) / length < 4) slamHit.add(p.id);
@@ -74,10 +87,14 @@ for (let index = 0; index < SEEDS; index += 1) {
       const before = health.get(p.id) ?? p.health;
       health.set(p.id, p.health);
             if (time > 9000 && !p.statuses.some((s) => s.definitionId === 'crust')) crustSpent.add(p.id);
+      const lost = Math.round(before - p.health);
+      if (time > 128500 && lost > 0) { if (lost === soakDamage) tally(soaks, p.id); else if (lost === knockDamage) tally(knocks, p.id); else note(lost === frostDamage ? 'a frost aoe hit someone' : `unexpected finale damage ${lost}`); }
       if (p.health < before) lasers.forEach((laser, i) => { if (time >= laser.at && time <= laser.at + 300) hit[i].add(p.id); });
     }
   }
   lasers.forEach((laser, i) => { if (hit[i].size !== laser.soakers) note(`laser ${i + 1} hit ${hit[i].size} players instead of its ${laser.soakers} soakers`); });
+  for (const [name, counts] of [['soak', soaks], ['knock down', knocks]] as const) if (counts.size !== 8 || [...counts.values()].some((n) => n !== 1)) note(`not everyone took exactly one ${name}`);
+  if (!kefkaChecked) note('kefka never spawned');
   if (slamHit.size > 0) note(`slam hit ${[...slamHit].join(', ')}`);
   if (crustSpent.size !== 8 || sim.state.players.some((p) => p.statuses.some((s) => s.definitionId === 'crust'))) note('not every crust was spent');
   if (!sim.state.completed || sim.state.failed) note('all-bot run did not complete');
