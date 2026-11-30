@@ -452,7 +452,7 @@ export class MechanicExecutor {
       source.facing = toPolarAngle(target.position, source.position);
       source.facingRuleActive = true;
     }
-    this.state.casts.push({ id: this.nextCastId(), definitionId: castId, sourceId, startedAt: this.state.time, completesAt: this.state.time + definition.castTime, targetId: resolved?.targetId, direction: resolved?.direction, targetPosition: resolved?.targetPosition, tetherId: resolved?.tetherId, revealsCaster: definition.revealCaster, casterGraphic: definition.casterGraphic && this.randomContext.resolve(definition.casterGraphic), targetIndicator: definition.targetIndicator, params });
+    this.state.casts.push({ id: this.nextCastId(), definitionId: castId, sourceId, startedAt: this.state.time, completesAt: this.state.time + definition.castTime, targetId: resolved?.targetId, direction: resolved?.direction, targetPosition: resolved?.targetPosition, tetherId: resolved?.tetherId, revealsCaster: definition.revealCaster, casterGraphic: definition.casterGraphic && this.randomContext.resolve(definition.casterGraphic), params });
   }
 
   /** Numbered from the live count, skipping any id still in use so finishing one cast never removes another. */
@@ -542,7 +542,7 @@ export class MechanicExecutor {
     const id = resolved.enemyId ?? `enemy-${this.state.enemies.length + 1}-${this.state.time}`;
     const enemy: Enemy = {
       id, type: 'enemy', name: resolved.name ?? 'Enemy', position: { ...position }, alive: true,
-      style: resolved.style, graphic: resolved.graphic, forceVisible: resolved.forceVisible, botAvoidRadius: resolved.botAvoidRadius, invisible: resolved.invisible, statuses: [],
+      style: resolved.style, graphic: resolved.graphic, forceVisible: resolved.forceVisible, botAvoidRadius: resolved.botAvoidRadius, invisible: resolved.invisible, hideName: resolved.hideName, statuses: [],
       expiresAt: resolved.expiresAfter !== undefined ? this.state.time + resolved.expiresAfter : undefined
     };
     const nearestPlayer = this.state.players

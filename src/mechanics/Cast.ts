@@ -18,11 +18,7 @@ export interface CastDefinition {
   revealCaster?: boolean;
   /** Drawn in place of the caster's graphic until the cast completes. */
   casterGraphic?: CasterGraphic;
-  /** Draws a circle that follows the locked target until the cast completes. */
-  targetIndicator?: TargetIndicator;
 }
-
-export interface TargetIndicator { radius: number; color?: string; }
 
 /** Targeting resolves once at cast start. */
 export type CastFacing =
@@ -54,8 +50,6 @@ export interface ActiveCast {
   revealsCaster?: boolean;
   /** Copied from the definition when the cast starts. */
   casterGraphic?: CasterGraphic;
-  /** Copied from the definition when the cast starts. */
-  targetIndicator?: TargetIndicator;
   /** From the start event; the cast's effects read them as `$castParams.<name>`. */
   params?: Record<string, number>;
 }

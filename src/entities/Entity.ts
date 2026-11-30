@@ -35,6 +35,8 @@ export interface Entity {
   style?: EntityStyle;
   /** Optional image in addition to, or in place of, `style`. */
   graphic?: EntityGraphic;
+  /** Skips the name label drawn above the entity. */
+  hideName?: boolean;
   /** Compass heading in degrees; defaults to north when unset. */
   facing?: number;
   /** Whether a facing rule currently controls this entity. */

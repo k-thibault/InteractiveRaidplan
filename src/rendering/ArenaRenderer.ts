@@ -11,7 +11,7 @@ import { resolveTetherStyle } from '../mechanics/Tether';
 import { entityRadius } from '../entities/Entity';
 import { findEntity } from '../mechanics/Selector';
 import { shownWhileHidden, type Enemy } from '../entities/Enemy';
-import { displayedGraphic, type ActiveCast } from '../mechanics/Cast';
+import { displayedGraphic } from '../mechanics/Cast';
 
 interface StatusHitArea {
   x: number;
@@ -187,7 +187,6 @@ export class ArenaRenderer {
       } else { context.moveTo(point.x, point.y); context.arc(point.x, point.y, effect.radius * scale, effect.rotation - effect.angle * Math.PI / 360, effect.rotation + effect.angle * Math.PI / 360); context.closePath(); }
       context.fill();
     }
-    for (const cast of state.casts) this.drawTargetIndicator(cast, state, scale, toCanvas);
     context.restore();
     this.drawBorder(state.arena, toCanvas, scale);
     const hasControlled = state.players.some((candidate) => candidate.controlled);
@@ -205,21 +204,6 @@ export class ArenaRenderer {
     for (const graphic of state.worldGraphics) this.drawWorldGraphic(graphic, state, scale, toCanvas);
     this.drawControlledStatuses(state, scale);
     this.updateShotcall(state);
-  }
-
-  /** Draws a cast's target circle at the target's live position. */
-  private drawTargetIndicator(cast: ActiveCast, state: GameState, scale: number, toCanvas: (x: number, y: number) => { x: number; y: number }): void {
-    const target = cast.targetIndicator && cast.targetId !== undefined ? findEntity(state, cast.targetId) : undefined;
-    if (!cast.targetIndicator || !target) return;
-    const point = toCanvas(target.position.x, target.position.y);
-    const color = cast.targetIndicator.color ?? DEFAULT_TELEGRAPH_COLOR;
-    this.context.fillStyle = hexToRgba(color, .28);
-    this.context.strokeStyle = hexToRgba(color, .85);
-    this.context.lineWidth = Math.max(1.5, scale * .06);
-    this.context.beginPath();
-    this.context.arc(point.x, point.y, cast.targetIndicator.radius * scale, 0, Math.PI * 2);
-    this.context.fill();
-    this.context.stroke();
   }
 
   /** Draws tether lines under units, hiding links to hidden bots and enemies. */
@@ -424,7 +408,7 @@ export class ArenaRenderer {
     const graphicDrawn = this.drawEntityGraphic(entity, point, radius, scale);
     // Polygon markers are stationary objects and have no heading.
     if ((style.type === 'circle' || style.type === 'ring') && !(graphicDrawn && entity.graphic?.replaceShape) && !(this.hideControlledFacing && (entity as { controlled?: boolean }).controlled)) this.drawFacingWedge(entity, point, radius, scale);
-    this.context.fillStyle = '#dbe7f2'; this.context.font = '12px sans-serif'; this.context.textAlign = 'center'; this.context.fillText(entity.name, point.x, point.y - radius - 8);
+    if (!entity.hideName) { this.context.fillStyle = '#dbe7f2'; this.context.font = '12px sans-serif'; this.context.textAlign = 'center'; this.context.fillText(entity.name, point.x, point.y - radius - 8); }
     if (showInlineStatuses) entity.statuses.filter((status) => !this.statusDefinitions.get(status.definitionId)?.hidden).forEach((status, index) => this.drawStatusIcon(status, point.x + radius + scale * (.24 + index * .48), point.y - radius * .5, scale));
   }
 

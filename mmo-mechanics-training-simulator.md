@@ -25,7 +25,7 @@ The arena displays players, enemies, markers, attack areas, and active cast bars
 - Circle, cone, and donut attacks, casts, markers, arena boundaries, and visual resources.
 - Player health, status effects and stacks, damage, control effects, and forced movement.
 - Cast-specific caster graphics and capped batches with queued effects.
-- Target indicators and invisible enemies with persistent markers.
+- Invisible enemies with persistent markers.
 - Parameterized role and position rules, ordered role picks.
 - Bot movement and role-based positioning to simulate the rest of the party.
 - Randomized mechanics with repeatable runs through the seed control.
@@ -54,7 +54,7 @@ Every attempt is recorded automatically. Playback reruns the same encounter usin
 
 ### Notes for timeline authors
 
-Set `forceVisible: true` on an enemy or enemy template whose position the player must see to solve a mechanic, so it stays drawn when enemies are hidden. Set `revealCaster: true` on a cast to draw its caster only while it is casting.
+Set `forceVisible: true` on an enemy or enemy template whose position the player must see to solve a mechanic, so it stays drawn when enemies are hidden. Set `revealCaster: true` on a cast to draw its caster only while it is casting. Set `hideName: true` on an enemy or enemy template to skip its name label.
 
 Add a facing rule whenever a mechanic depends on the controlled player's facing; development builds warn when facing is read outside a rule. Increase `SIM_VERSION` in `src/replay/format.ts` when simulation behavior changes so old recordings can warn before playback.
 

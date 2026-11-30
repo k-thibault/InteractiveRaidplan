@@ -2,6 +2,9 @@
   "version": 5,
   "name": "Earthquake",
   "duration": 150200,
+  "failStatuses": [
+    "damage-down"
+  ],
   "arena": {
     "shape": "circle",
     "radius": 8,
@@ -13,6 +16,8 @@
       "bg-dmup3",
       "boss-chaos",
       "boss-exdeath",
+      "boss-kefka",
+      "boss-kefka-feet",
       "object-earth-crystal",
       "object-black-orb",
       "boss-striker",
@@ -23,7 +28,9 @@
       "icon-earth-vulnerability",
       "icon-limitcut-1",
       "icon-limitcut-2",
-      "icon-limitcut-3"
+      "icon-limitcut-3",
+      "icon-forsaken-stack",
+      "icon-damage-down"
     ]
   },
   "randomGroups": {
@@ -236,28 +243,44 @@
       "mode": "choice",
       "values": [
         {
-          "angle": 0
+          "angle": 0,
+          "stack": "B",
+          "triple": "4 - D - 3"
         },
         {
-          "angle": 45
+          "angle": 45,
+          "stack": "2",
+          "triple": "A - 4 - D"
         },
         {
-          "angle": 90
+          "angle": 90,
+          "stack": "C",
+          "triple": "1 - A - 4"
         },
         {
-          "angle": 135
+          "angle": 135,
+          "stack": "3",
+          "triple": "B - 1 - A"
         },
         {
-          "angle": 180
+          "angle": 180,
+          "stack": "D",
+          "triple": "2 - B - 1"
         },
         {
-          "angle": 225
+          "angle": 225,
+          "stack": "4",
+          "triple": "C - 2 - B"
         },
         {
-          "angle": 270
+          "angle": 270,
+          "stack": "A",
+          "triple": "3 - C - 2"
         },
         {
-          "angle": 315
+          "angle": 315,
+          "stack": "1",
+          "triple": "D - 3 - C"
         }
       ]
     },
@@ -268,12 +291,14 @@
         {
           "cast": "chaos-frontback",
           "firstTurn": 90,
-          "secondTurn": 0
+          "secondTurn": 0,
+          "call": "Lat-Long"
         },
         {
           "cast": "chaos-sides",
           "firstTurn": 0,
-          "secondTurn": 90
+          "secondTurn": 90,
+          "call": "Lat-Long"
         }
       ]
     },
@@ -290,35 +315,43 @@
       "values": [
         {
           "angle": 0,
-          "facing": 180
+          "facing": 180,
+          "perp": "B  D"
         },
         {
           "angle": 45,
-          "facing": 225
+          "facing": 225,
+          "perp": "2  4"
         },
         {
           "angle": 90,
-          "facing": 270
+          "facing": 270,
+          "perp": "A  C"
         },
         {
           "angle": 135,
-          "facing": 315
+          "facing": 315,
+          "perp": "1  3"
         },
         {
           "angle": 180,
-          "facing": 0
+          "facing": 0,
+          "perp": "B  D"
         },
         {
           "angle": 225,
-          "facing": 45
+          "facing": 45,
+          "perp": "2  4"
         },
         {
           "angle": 270,
-          "facing": 90
+          "facing": 90,
+          "perp": "A  C"
         },
         {
           "angle": 315,
-          "facing": 135
+          "facing": 135,
+          "perp": "1  3"
         }
       ]
     },
@@ -764,7 +797,6 @@
       "element": "ice",
       "telegraphDuration": 2000,
       "duration": 500,
-      "telegraphColor": "#7fd1ff",
       "executionColor": "#7fd1ff",
       "resolution": [
         {
@@ -789,7 +821,7 @@
       "shape": "circle",
       "radius": 3.0,
       "label": "knock-down",
-      "element": "physical",
+      "element": "magical",
       "telegraphDuration": 0,
       "duration": 500,
       "executionColor": "#d95757",
@@ -805,8 +837,14 @@
               "target": "inside",
               "damage": {
                 "amount": 40,
-                "type": "physical"
+                "type": "magical"
               }
+            },
+            {
+              "type": "apply_status",
+              "target": "inside",
+              "status": "magic-vulnerability",
+              "duration": 1500
             }
           ]
         },
@@ -821,7 +859,7 @@
               "target": "inside",
               "damage": {
                 "amount": 999,
-                "type": "physical",
+                "type": "magical",
                 "fatal": true
               }
             }
@@ -833,7 +871,7 @@
       "shape": "circle",
       "radius": 1.8,
       "label": "soak",
-      "element": "physical",
+      "element": "magical",
       "telegraphDuration": 1000,
       "telegraphStyle": "soak",
       "telegraphColor": "#bbbbff",
@@ -851,8 +889,14 @@
               "target": "inside",
               "damage": {
                 "amount": 25,
-                "type": "physical"
+                "type": "magical"
               }
+            },
+            {
+              "type": "apply_status",
+              "target": "inside",
+              "status": "magic-vulnerability",
+              "duration": 2500
             }
           ]
         },
@@ -864,12 +908,16 @@
           "effects": [
             {
               "type": "damage",
-              "target": "inside",
+              "target": "all",
               "damage": {
-                "amount": 999,
-                "type": "physical",
-                "fatal": true
+                "amount": 25,
+                "type": "magical"
               }
+            },
+            {
+              "type": "apply_status",
+              "target": "all",
+              "status": "damage-down"
             }
           ]
         }
@@ -877,12 +925,11 @@
     },
     "big-bang": {
       "shape": "circle",
-      "radius": 4.5,
+      "radius": 3.0,
       "label": "big bang",
       "element": "dark",
-      "telegraphDuration": 5000,
+      "telegraphDuration": 0,
       "duration": 500,
-      "telegraphColor": "#9b4dff",
       "executionColor": "#9b4dff",
       "resolution": [
         {
@@ -1134,6 +1181,27 @@
       "id": "knockdown-target",
       "name": "Knock Down Target",
       "hidden": true
+    },
+    {
+      "id": "knockdown-marked",
+      "name": "Knock Down Marked",
+      "hidden": true,
+      "onApply": [
+        {
+          "type": "show_graphic",
+          "image": "icon-forsaken-stack",
+          "radius": 3.0,
+          "duration": 4000
+        }
+      ]
+    },
+    {
+      "id": "damage-down",
+      "name": "Damage Down",
+      "tags": [
+        "debuff"
+      ],
+      "icon": "icon-damage-down"
     }
   ],
   "casts": {
@@ -1656,7 +1724,7 @@
       "id": "echo-left",
       "name": "Aftershock",
       "castTime": 3000,
-      "visible": true,
+      "visible":false,
       "casterGraphic": {
         "image": "boss-striker-left"
       },
@@ -1741,7 +1809,7 @@
       "id": "echo-right",
       "name": "Aftershock",
       "castTime": 3000,
-      "visible": true,
+      "visible": false,
       "casterGraphic": {
         "image": "boss-striker-right"
       },
@@ -1760,7 +1828,7 @@
       "id": "echo-wide",
       "name": "Aftershock",
       "castTime": 3000,
-      "visible": true,
+      "visible": false,
       "facing": {
         "type": "random_player",
         "replayable": true
@@ -1863,7 +1931,7 @@
       "id": "orb-laser-slow",
       "name": "Event Horizon",
       "castTime": 7500,
-      "visible": true,
+      "visible": false,
       "effects": [
         {
           "type": "spawn_area",
@@ -2112,15 +2180,33 @@
           ]
         },
         {
+          "type": "select_group",
+          "name": "kd-pick-1",
+          "replayId": "knockdown-1-target",
+          "selector": {
+            "type": "random",
+            "count": 1,
+            "from": {
+              "type": "with_status",
+              "status": "knockdown-target"
+            }
+          }
+        },
+        {
+          "type": "apply_status",
+          "target": {
+            "type": "from_group",
+            "group": "kd-pick-1"
+          },
+          "status": "knockdown-marked"
+        },
+        {
           "type": "start_cast",
           "source": "boss-large",
           "cast": "knock-down",
-          "replayId": "knockdown-1-target",
           "facing": {
             "type": "with_status",
-            "status": "knockdown-target",
-            "pick": "random",
-            "replayable": true
+            "status": "knockdown-marked"
           }
         },
         {
@@ -2155,15 +2241,16 @@
       "castTime": 4000,
       "visible": true,
       "revealCaster": true,
-      "targetIndicator": {
-        "radius": 3.0,
-        "color": "#ff7a59"
-      },
       "effects": [
         {
           "type": "spawn_area",
           "area": "knockdown-share",
           "source": "$castTarget"
+        },
+        {
+          "type": "remove_status",
+          "target": "cast_target",
+          "status": "knockdown-marked"
         },
         {
           "type": "remove_status",
@@ -2183,7 +2270,7 @@
     },
     "void-blizzard": {
       "id": "void-blizzard",
-      "name": "Void Blizzard",
+      "name": "Blizzard III",
       "castTime": 5000,
       "visible": true,
       "revealCaster": true,
@@ -2210,7 +2297,19 @@
       "castTime": 5000,
       "visible": true,
       "revealCaster": true,
-      "effects": []
+      "effects": [
+        {
+          "type": "for_each_group",
+          "group": "knock-sites",
+          "effects": [
+            {
+              "type": "spawn_area",
+              "area": "big-bang",
+              "position": "$groupMember.position"
+            }
+          ]
+        }
+      ]
     }
   },
   "positions": {
@@ -3618,19 +3717,19 @@
         "replaceShape": true,
         "rotate": false
       },
-      "botAvoidRadius": 1.4
+      "botAvoidRadius": 1.4,
+      "hideName": true
     },
     "earth-striker-large": {
       "name": "Kefka",
       "forceVisible": true,
       "style": {
-        "type": "circle",
-        "radius": 2.5,
-        "color": "#c9a15f"
+        "type": "ring",
+        "radius": 3.5
       },
       "graphic": {
-        "image": "boss-striker",
-        "radius": 3.5,
+        "image": "boss-kefka-feet",
+        "radius": 5,
         "replaceShape": true,
         "rotate": true
       }
@@ -6971,17 +7070,39 @@
       }
     },
     {
+      "id": "kd2-pick",
+      "at": 138650,
+      "type": "select_group",
+      "name": "kd-pick-2",
+      "replayId": "knockdown-2-target",
+      "selector": {
+        "type": "random",
+        "count": 1,
+        "from": {
+          "type": "with_status",
+          "status": "knockdown-target"
+        }
+      }
+    },
+    {
+      "id": "kd2-mark",
+      "at": 138650,
+      "type": "apply_status",
+      "target": {
+        "type": "from_group",
+        "group": "kd-pick-2"
+      },
+      "status": "knockdown-marked"
+    },
+    {
       "id": "kd2-cast",
       "at": 138650,
       "type": "start_cast",
       "source": "boss-large",
       "cast": "knock-down",
-      "replayId": "knockdown-2-target",
       "facing": {
         "type": "with_status",
-        "status": "knockdown-target",
-        "pick": "random",
-        "replayable": true
+        "status": "knockdown-marked"
       }
     },
     {
@@ -7009,19 +7130,6 @@
       "type": "start_cast",
       "source": "boss-large",
       "cast": "big-bang"
-    },
-    {
-      "id": "big-bang-telegraph",
-      "at": 143650,
-      "type": "for_each_group",
-      "group": "knock-sites",
-      "effects": [
-        {
-          "type": "spawn_area",
-          "area": "big-bang",
-          "position": "$groupMember.position"
-        }
-      ]
     },
     {
       "id": "big-bang-clear-positions",
@@ -7174,6 +7282,36 @@
       },
       "status": "tank-immunity",
       "duration": 10000
+    },
+    {
+      "id": "final-chaos-call",
+      "at": 102360,
+      "type": "set_shotcall",
+      "text": "${chaosCast.call}",
+      "duration": 3400
+    },
+    {
+      "id": "final-strike-call-stack",
+      "at": 105850,
+      "type": "set_shotcall",
+      "text": "${strike3Angle.stack}",
+      "duration": 3000,
+      "ifMechanic": "strike-right"
+    },
+    {
+      "id": "final-strike-call-triple",
+      "at": 105850,
+      "type": "set_shotcall",
+      "text": "${strike3Angle.triple}",
+      "duration": 3000,
+      "ifMechanic": "strike-left"
+    },
+    {
+      "id": "final-slam-call",
+      "at": 121950,
+      "type": "set_shotcall",
+      "text": "${slam2Angle.perp}",
+      "duration": 3000
     }
   ],
   "mechanicalRoles": {

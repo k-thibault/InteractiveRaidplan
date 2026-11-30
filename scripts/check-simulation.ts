@@ -439,7 +439,7 @@ const hit = (id: string, time: number, amount: number, type = 'physical', fatal?
 // Cast targets
 {
   const casts = {
-    mark: { id: 'mark', name: 'Mark', castTime: 1000, visible: true, targetIndicator: { radius: 3 }, effects: [
+    mark: { id: 'mark', name: 'Mark', castTime: 1000, visible: true, effects: [
       { type: 'remove_status', target: 'cast_target', status: 'single' },
       { type: 'spawn_enemy', enemyId: 'site', enemy: 'site', position: { type: 'at_entity', entity: '$castTarget' } },
     ] },
@@ -451,7 +451,7 @@ const hit = (id: string, time: number, amount: number, type = 'physical', fatal?
   ] as never }, 7);
   until(simulation, 300);
   const cast = simulation.state.casts[0];
-  check('a cast carries its target indicator and locks a target', cast?.targetIndicator?.radius === 3 && cast.targetId !== undefined);
+  check('a cast locks a target when it starts', cast?.targetId !== undefined);
   until(simulation, 1300);
   const target = cast.targetId!;
   const other = target === 'a' ? 'b' : 'a';

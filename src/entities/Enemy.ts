@@ -36,6 +36,8 @@ export interface EnemyTemplate {
   botAvoidRadius?: number;
   /** Never drawn, e.g. a marker left where something happened. */
   invisible?: boolean;
+  /** Skips the name label drawn above the enemy. */
+  hideName?: boolean;
   /** Compass heading at spawn; unset faces the nearest player. */
   facing?: number;
 }
