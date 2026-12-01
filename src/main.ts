@@ -483,7 +483,9 @@ function frame(now: number): void {
   speaker.setMuted(viewer !== undefined && (viewer.seeking || speed > 1));
   // Inside a recorded span the controlled player's facing was not recorded, so the arrow would be a guess.
   renderer.setHideControlledFacing(viewer?.driver !== undefined && !viewer.driver.facingTracked);
-  if (simulation) { renderer.render(simulation.state); speaker.update(simulation.state.shotcall); renderHud(); clock.textContent = formatClock(simulation.state.time); const controlled = simulation.state.players.find((player) => player.controlled); if (simulation.state.failed) phase.textContent = 'WIPED'; else if (simulation.state.completed) phase.textContent = 'COMPLETE'; else if (controlled && !controlled.alive) phase.textContent = 'DEFEATED'; else if (simulation.state.running) phase.textContent = 'RUNNING'; }
+  // A seek catches up in the background; the arena only draws again once it lands.
+  if (simulation && viewer?.seeking) speaker.update(simulation.state.shotcall);
+  else if (simulation) { renderer.render(simulation.state); speaker.update(simulation.state.shotcall); renderHud(); clock.textContent = formatClock(simulation.state.time); const controlled = simulation.state.players.find((player) => player.controlled); if (simulation.state.failed) phase.textContent = 'WIPED'; else if (simulation.state.completed) phase.textContent = 'COMPLETE'; else if (controlled && !controlled.alive) phase.textContent = 'DEFEATED'; else if (simulation.state.running) phase.textContent = 'RUNNING'; }
   updateReplayUi();
   requestAnimationFrame(frame);
 }

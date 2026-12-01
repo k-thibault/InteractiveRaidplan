@@ -291,14 +291,12 @@
         {
           "cast": "chaos-frontback",
           "firstTurn": 90,
-          "secondTurn": 0,
-          "call": "Lat-Long"
+          "secondTurn": 0
         },
         {
           "cast": "chaos-sides",
           "firstTurn": 0,
-          "secondTurn": 90,
-          "call": "Lat-Long"
+          "secondTurn": 90
         }
       ]
     },
@@ -1724,7 +1722,7 @@
       "id": "echo-left",
       "name": "Aftershock",
       "castTime": 3000,
-      "visible":false,
+      "visible": false,
       "casterGraphic": {
         "image": "boss-striker-left"
       },
@@ -3650,25 +3648,51 @@
     ],
     "big-bang-clear": [
       {
+        "when": {
+          "type": "or",
+          "conditions": [
+            {
+              "type": "gameplay_role",
+              "role": "tank"
+            },
+            [
+              {
+                "type": "gameplay_role",
+                "role": "damage"
+              },
+              {
+                "type": "damage_position",
+                "position": "melee"
+              }
+            ]
+          ]
+        },
+        "target": {
+          "type": "fixed",
+          "position": {
+            "x": 0,
+            "y": -4.2
+          }
+        }
+      },
+      {
+        "target": {
+          "type": "polar",
+          "angleFrom": {
+            "type": "self"
+          },
+          "radius": 4.2
+        }
+      }
+    ],
+    "void-blizzard-dash": [
+      {
         "target": {
           "type": "polar",
           "angleFrom": {
             "type": "self"
           },
           "radius": 7.0
-        }
-      }
-    ],
-    "void-blizzard-orbit": [
-      {
-        "live": true,
-        "target": {
-          "type": "polar",
-          "angleFrom": {
-            "type": "self"
-          },
-          "radius": 7.0,
-          "angleOffset": 25
         }
       }
     ]
@@ -7138,10 +7162,10 @@
       "group": "big-bang-clear"
     },
     {
-      "id": "void-blizzard-orbit-positions",
-      "at": 146150,
+      "id": "void-blizzard-dash-positions",
+      "at": 148250,
       "type": "recalculate_positions",
-      "group": "void-blizzard-orbit"
+      "group": "void-blizzard-dash"
     },
     {
       "id": "thunder-2-gather",
@@ -7284,34 +7308,34 @@
       "duration": 10000
     },
     {
-      "id": "final-chaos-call",
-      "at": 102360,
-      "type": "set_shotcall",
-      "text": "${chaosCast.call}",
-      "duration": 3400
-    },
-    {
-      "id": "final-strike-call-stack",
-      "at": 105850,
-      "type": "set_shotcall",
-      "text": "${strike3Angle.stack}",
-      "duration": 3000,
-      "ifMechanic": "strike-right"
-    },
-    {
-      "id": "final-strike-call-triple",
-      "at": 105850,
-      "type": "set_shotcall",
-      "text": "${strike3Angle.triple}",
-      "duration": 3000,
-      "ifMechanic": "strike-left"
-    },
-    {
       "id": "final-slam-call",
       "at": 121950,
       "type": "set_shotcall",
       "text": "${slam2Angle.perp}",
       "duration": 3000
+    },
+    {
+      "id": "final-strike-call-stack",
+      "at": 104860,
+      "type": "set_shotcall",
+      "text": "Lat-Long, then ${strike3Angle.stack}",
+      "duration": 4000,
+      "ifMechanic": "strike-right"
+    },
+    {
+      "id": "final-strike-call-triple",
+      "at": 104860,
+      "type": "set_shotcall",
+      "text": "Lat-Long, then ${strike3Angle.triple}",
+      "duration": 4000,
+      "ifMechanic": "strike-left"
+    },
+    {
+      "id": "void-blizzard-call",
+      "at": 143650,
+      "type": "set_shotcall",
+      "text": "Out of middle, keep moving",
+      "duration": 5000
     }
   ],
   "mechanicalRoles": {
